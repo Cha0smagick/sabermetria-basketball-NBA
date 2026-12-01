@@ -907,11 +907,63 @@ async function render(skipScroll = false) {
 window.addEventListener('hashchange', render);
 
 let liveTimer = null;
+
+// Vacío = snapshot de GitHub Actions (~10 min). Con un proxy CORS propio (workers/live-proxy.js)
+// se consulta el CDN de la NBA cada 15 s.
+const LIVE_PROXY = '';
+const LIVE_POLL_MS = LIVE_PROXY ? 15000 : 60000;
+
+function inGameProb(pregameMargin, home, away, period, clock) {
+  const periodLen = period <= 4 ? 720 : 300;
+  const elapsed = period <= 4 ? (period - 1) * 720 + (720 - clock) : 2880 + (period - 5) * 300 + (300 - clock);
+  const total = 2880 + Math.max(0, period - 4) * 300;
+  const remaining = Math.max(1, total - elapsed);
+  const share = remaining / total;
+  const mu = pregameMargin * share;
+  const sigma = 12.2 * Math.sqrt(Math.max(0.01, share));
+  const z = (home - away + mu) / sigma;
+  return +Math.min(0.99, Math.max(0.01, 1 / (1 + Math.exp(-1.702 * z)))).toFixed(3);
+}
+
+function parseClockSeconds(v) {
+  const m = /^PT(\d+)M([\d.]+)S$/.exec(v ?? '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+}
+
+async function fetchProxyLive() {
+  const res = await fetch(`${LIVE_PROXY}?path=scoreboard`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`proxy ${res.status}`);
+  const body = await res.json();
+  const games = (body.scoreboard?.games ?? []).map((g) => {
+    const clock = parseClockSeconds(g.gameClock);
+    const existing = DB.live.find((l) => l.id === g.gameId);
+    const pre = existing?.margin ?? 0;
+    const live = g.gameStatus === 2;
+    return {
+      id: g.gameId,
+      state: g.gameStatus === 3 ? 'final' : live ? 'in_progress' : 'scheduled',
+      period: g.period,
+      clock: g.gameClock,
+      clockSeconds: clock,
+      homeScore: g.homeTeam?.score ?? 0,
+      awayScore: g.awayTeam?.score ?? 0,
+      marginPregame: pre,
+      pLive: live ? inGameProb(pre, g.homeTeam?.score ?? 0, g.awayTeam?.score ?? 0, g.period, clock) : null,
+    };
+  });
+  return { generated_at: new Date().toISOString(), games };
+}
+
 async function pollLive() {
   try {
-    const r = await fetch(`data/live-live.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) return;
-    const j = await r.json();
+    const j = LIVE_PROXY
+      ? await fetchProxyLive()
+      : await (async () => {
+          const r = await fetch(`data/live-live.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) return null;
+          return r.json();
+        })();
+    if (!j) return;
     DB.liveLive = j;
     const map = new Map(j.games.map((g) => [g.id, g]));
     for (const l of DB.live) {
@@ -942,7 +994,7 @@ function startLive() {
   pollLive();
   liveTimer = setInterval(() => {
     if (!document.hidden) pollLive();
-  }, 60000);
+  }, LIVE_POLL_MS);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) pollLive();
   });

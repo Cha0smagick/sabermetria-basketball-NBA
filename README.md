@@ -69,6 +69,17 @@ Gráficas en SVG propio (sin dependencias): línea de margen, dispersión, barra
 
 Flujo: `npm run refresh` en local (IP residencial) y push. Pages solo sirve el snapshot; no ejecuta la ingesta. Un workflow que scrapee desde GitHub Actions se romperá el día que NBA.com bloquee el rango del runner.
 
+### Marcador en vivo
+
+`cdn.nba.com` manda `access-control-allow-origin: https://www.nba.com`: el navegador **no** puede leerlo desde GitHub Pages. Dos niveles:
+
+| Nivel | Cómo | Frescura |
+|---|---|---|
+| Base (activo) | `.github/workflows/live.yml` corre cada 10 min, escribe `site/data/live-live.json` y Pages lo publica. El dashboard lo consulta cada 60 s | ~10 min |
+| Completo | Proxy CORS gratuito en Cloudflare Workers (`workers/live-proxy.js`). Copia la URL en `LIVE_PROXY` dentro de `site/app.js` | ~15 s |
+
+El dashboard calcula la probabilidad **en vivo** a partir del marcador, el reloj y el margen previo. Es una aproximación declarada, no un modelo de estado entrenado.
+
 **Sitio:** `https://cha0smagick.github.io/sabermetria-basketball-NBA/`
 
 ## Endpoints
