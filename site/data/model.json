@@ -1,0 +1,23 @@
+{
+  "name": "Baseline v0 — Elo + eficiencia",
+  "sample": 295,
+  "elo": {
+    "k": 20,
+    "home": 100,
+    "a": -5.596,
+    "b": 0.07
+  },
+  "elo_walk_forward": {
+    "brier": 0.221,
+    "accuracy": 0.6441,
+    "note": "Cada partido se predice antes de actualizar el Elo. El coeficiente margen~Elo se ajusta en la temporada."
+  },
+  "sigma_margin": 12.2,
+  "blend": "0.5·Elo + 0.5·eficiencia (sin calibrar)",
+  "limitations": [
+    "Sin backtest walk-forward del blend; solo el Elo está validado fuera de muestra.",
+    "Sin lesiones, alineaciones ni descanso.",
+    "σ fijo (12.2) hasta calibrar por modelo.",
+    "Sin simulación de temporada todavía."
+  ]
+}

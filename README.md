@@ -25,12 +25,33 @@ Abre `http://localhost:3109/docs` para Swagger UI.
 | `db:up` / `db:down` | Postgres 16 en Docker (puerto 5433) |
 | `db:migrate` | aplica `db/migrations/*.sql` y los seeds |
 | `db:info` | conteos, tamaño y cobertura |
-| `fixtures` | ingesta 3 partidos de referencia (`0022400001`, `0022300001`, `0022200001`) |
+| `backfill` | ingesta todos los partidos finalizados de la temporada desde el calendario oficial |
+| `fixtures` | ingesta 3 partidos de referencia |
 | `validate` | 6 checks por partido, con `run_id` |
+| `site` | genera `site/data/*.json` (ratings, jugadores, predicciones) |
+| `refresh` | `backfill && validate && site` — un comando para actualizar la web |
 | `audit:source` | auditoría del corpus y de las fuentes |
 | `openapi` / `check:openapi` | exporta el contrato y verifica que coincide con el código |
 | `test` / `typecheck` | vitest / tsc |
 | `api` | servidor Fastify en 3109 |
+
+## Web pública
+
+`site/` es estática y se publica en GitHub Pages con `.github/workflows/pages.yml`. Los datos viven en `site/data/*.json`:
+
+| Archivo | Contenido |
+|---|---|
+| `meta.json` | temporada, cobertura, checks, versión de métricas |
+| `teams.json` | récord, ORtg/DRtg/Net, pace, four factors, Elo |
+| `players.json` | líderes: PPG/RPG/APG, TS%, 3P%, TL% |
+| `predictions.json` | próximos partidos: probabilidad, margen y total esperados |
+| `recent.json` | últimos resultados |
+| `model.json` | métricas walk-forward del Elo y límites del modelo |
+| `sources.json` | fuentes, licencia y estado |
+
+Flujo de actualización: `npm run refresh` en local (la IP residencial es la que puede hablar con NBA.com) y push. Pages solo sirve el snapshot; no ejecuta la ingesta. Esto es deliberado: un workflow que scrapea desde GitHub Actions se romperá el día que NBA.com bloquee el rango de IP del runner, y la web se quedará a oscuras.
+
+**Sitio:** `https://cha0smagick.github.io/sabermetria-basketball-NBA/`
 
 ## Endpoints
 

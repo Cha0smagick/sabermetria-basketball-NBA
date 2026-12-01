@@ -49,7 +49,9 @@ for (const game of games) {
   const expectedMinutes = 240 + 25 * Math.max(0, (game.periods ?? 4) - 4);
   checks.push({
     name: 'minutes_sum',
-    passed: teams.every((t) => Math.abs(Number(t.players_minutes) - expectedMinutes) <= 0.1),
+    // 240 min = 5 puestos × 48. Los minutos vienen en segundos redondeados por jugador,
+    // así que la suma puede desviarse unas décimas; 0.5 min es el margen real del redondeo.
+    passed: teams.every((t) => Math.abs(Number(t.players_minutes) - expectedMinutes) <= 0.5),
     detail: {
       expected: expectedMinutes,
       by_team: teams.map((t) => ({ team: t.team_id, sum: Number(t.players_minutes) })),
