@@ -12,6 +12,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:info": "tsx scripts/db-info.ts",
     "fixtures": "tsx scripts/fixtures.ts",
+    "live": "tsx scripts/fetch-live.ts",
     "backfill": "tsx scripts/backfill-season.ts",
     "history": "tsx scripts/backfill-history.ts",
     "validate": "tsx scripts/validate.ts",

@@ -15,7 +15,7 @@ const headshot = (id, width = 150) =>
   `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
 const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
-const DB = { teams: [], games: [], predictions: [], players: [], model: null, meta: null, sources: [], leagueShots: [] };
+const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [] };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ charts
@@ -283,15 +283,25 @@ async function loadPlayer(id) {
 
 // ------------------------------------------------------------------ views
 
+const clockLabel = (c) => {
+  const m = /^PT(\d+)M([\d.]+)S$/.exec(c ?? '');
+  return m ? `${Number(m[1])}:${String(Math.floor(Number(m[2]))).padStart(2, '0')}` : '';
+};
+
 function liveCard(l) {
   const fav = l.p >= 0.5 ? l.home : l.away;
+  const liveP = l.pLive != null ? Math.max(l.pLive, 1 - l.pLive) : null;
+  const liveFav = l.pLive != null ? (l.pLive >= 0.5 ? l.home : l.away) : fav;
   return `<a class="card pred live" href="#/game/${esc(l.id)}">
-    <div class="when"><span class="dot"></span>EN VIVO · P${l.period ?? '—'}${l.ingested ? '' : ' · sin marcador'}</div>
+    <div class="when"><span class="dot"></span>EN VIVO · P${l.period ?? '—'}${clockLabel(l.clock) ? ` · ${clockLabel(l.clock)}` : ''}${l.ingested ? '' : ' · sin marcador'}</div>
     <div class="scoreline">
       <span>${logo(l.away.id, 16)} ${esc(l.away.abbr)} <b>${l.awayScore}</b></span>
       <span><b>${l.homeScore}</b> ${esc(l.home.abbr)} ${logo(l.home.id, 16)}</span>
     </div>
-    <div class="verdict">Previo: ${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</div>
+    <div class="verdict">${liveP != null
+      ? `Ahora: ${esc(liveFav.abbr)} <b>${pct(liveP)}</b>`
+      : `Previo: ${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}`}</div>
+    <div class="rowline"><span>Previo al salto</span><span>${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</span></div>
   </a>`;
 }
 
@@ -509,9 +519,12 @@ function gameView(id) {
       <p class="crumbs">${link('#/', '← Inicio')}</p>
       <h2>${esc(pred.away.name)} @ ${esc(pred.home.name)}</h2>
       ${liveNow
-        ? `<div class="callout live-callout"><div class="verdict-big"><span class="dot"></span> EN VIVO · P${liveNow.period ?? '—'}</div>
+        ? `<div class="callout live-callout"><div class="verdict-big"><span class="dot"></span> EN VIVO · P${liveNow.period ?? '—'}${clockLabel(liveNow.clock) ? ` · ${clockLabel(liveNow.clock)}` : ''}</div>
              <div class="scoreline big"><span>${esc(pred.away.abbr)} <b>${liveNow.awayScore}</b></span><span><b>${liveNow.homeScore}</b> ${esc(pred.home.abbr)}</span></div>
-             <p class="hint">Marcador ingerido a las ${esc(fmtTime(DB.meta.generated_at))}. La probabilidad de abajo es previa al partido.</p></div>`
+             ${liveNow.pLive != null
+               ? `<div class="rowline"><span>Probabilidad ahora (local)</span><span>${pct(liveNow.pLive, 1)}</span></div>`
+               : ''}
+             <p class="hint">Marcador del CDN de la NBA vía GitHub Actions. La probabilidad "previa" de abajo es la del salto inicial.</p></div>`
         : ''}
       <p class="hint">${esc(fmtTime(pred.date))} · sin lesiones ni alineaciones confirmadas</p>
       <div class="callout">
@@ -860,11 +873,11 @@ function parseHash() {
   return { parts, params: new URLSearchParams(query ?? '') };
 }
 
-async function render() {
+async function render(skipScroll = false) {
   const { parts, params } = parseHash();
   const view = parts[0] ?? 'home';
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === view));
-  window.scrollTo(0, 0);
+  if (!skipScroll) window.scrollTo(0, 0);
   try {
     if (view === 'team' && parts[1]) app.innerHTML = await teamView(Number(parts[1]));
     else if (view === 'player' && parts[1]) app.innerHTML = await playerView(Number(parts[1]));
@@ -892,8 +905,55 @@ async function render() {
 }
 
 window.addEventListener('hashchange', render);
+
+let liveTimer = null;
+async function pollLive() {
+  try {
+    const r = await fetch(`data/live-live.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    DB.liveLive = j;
+    const map = new Map(j.games.map((g) => [g.id, g]));
+    for (const l of DB.live) {
+      const g = map.get(l.id);
+      if (!g) continue;
+      l.homeScore = g.homeScore;
+      l.awayScore = g.awayScore;
+      l.period = g.period;
+      l.clock = g.clock;
+      l.pLive = g.pLive;
+    }
+    const age = Math.max(0, Math.round((Date.now() - Date.parse(j.generated_at)) / 1000));
+    const badge = $('#liveBadge');
+    if (badge) {
+      badge.hidden = false;
+      badge.textContent = age > 1800 ? 'marcador sin actualizar' : `en vivo · hace ${age < 60 ? `${age}s` : `${Math.round(age / 60)}m`}`;
+      badge.title = `Último marcador: ${new Date(j.generated_at).toLocaleString('es')}`;
+    }
+    const { parts } = parseHash();
+    const view = parts[0] ?? 'home';
+    if (view === 'home' || (view === 'game' && DB.live.some((x) => x.id === parts[1]))) await render(true);
+  } catch {
+    /* sin conexión: se queda el snapshot estático */
+  }
+}
+
+function startLive() {
+  pollLive();
+  liveTimer = setInterval(() => {
+    if (!document.hidden) pollLive();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) pollLive();
+  });
+  void liveTimer;
+}
+
 loadCore()
-  .then(render)
+  .then(() => {
+    render();
+    startLive();
+  })
   .catch((err) => {
     app.innerHTML = `<div class="notice">No se pudieron cargar los datos: ${esc(err.message)}</div>`;
   });

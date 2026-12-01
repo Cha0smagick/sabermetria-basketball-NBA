@@ -1,0 +1,35 @@
+name: Marcador en vivo
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i -D tsx@4 --no-audit --no-fund
+      - run: npx tsx scripts/fetch-live.ts
+      - name: Commit si cambió
+        run: |
+          if git diff --quiet -- site/data/live-live.json; then
+            echo "sin cambios"
+          else
+            git config user.name "sabermetria-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add site/data/live-live.json
+            git commit -m "live: marcador $(date -u +%H:%M)"
+            git push
+          fi
