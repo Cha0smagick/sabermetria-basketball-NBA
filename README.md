@@ -39,6 +39,16 @@ Abre `http://localhost:3109/docs` para Swagger UI.
 
 `site/` es estática y se publica en GitHub Pages con `.github/workflows/pages.yml`.
 
+**Todo corre en la nube.** Desde el runner de GitHub, `cdn.nba.com` responde 200, así que no hace falta nada local:
+
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| `refresh.yml` | 10:00 y 22:00 UTC, o manual | Postgres efímero → ingesta → validación → métricas → `site/data` → commit |
+| `pages.yml` | cada push | publica `site/` |
+| `probe.yml` | manual | comprueba qué fuentes responden desde el runner |
+
+El marcador en vivo va por el Worker de Cloudflare (15 s), independiente de los workflows.
+
 **Páginas** (router por hash, sin framework):
 
 | Ruta | Contenido |
