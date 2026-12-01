@@ -292,16 +292,17 @@ function liveCard(l) {
   const fav = l.p >= 0.5 ? l.home : l.away;
   const liveP = l.pLive != null ? Math.max(l.pLive, 1 - l.pLive) : null;
   const liveFav = l.pLive != null ? (l.pLive >= 0.5 ? l.home : l.away) : fav;
+  const mark = (id) => (id ? logo(id, 16) : '');
   return `<a class="card pred live" href="#/game/${esc(l.id)}">
-    <div class="when"><span class="dot"></span>EN VIVO · P${l.period ?? '—'}${clockLabel(l.clock) ? ` · ${clockLabel(l.clock)}` : ''}${l.ingested ? '' : ' · sin marcador'}</div>
+    <div class="when"><span class="dot"></span>EN VIVO · P${l.period ?? '—'}${clockLabel(l.clock) ? ` · ${clockLabel(l.clock)}` : ''}${l.ingested ? '' : ''}</div>
     <div class="scoreline">
-      <span>${logo(l.away.id, 16)} ${esc(l.away.abbr)} <b>${l.awayScore}</b></span>
-      <span><b>${l.homeScore}</b> ${esc(l.home.abbr)} ${logo(l.home.id, 16)}</span>
+      <span>${mark(l.away.id)} ${esc(l.away.abbr)} <b>${l.awayScore}</b></span>
+      <span><b>${l.homeScore}</b> ${esc(l.home.abbr)} ${mark(l.home.id)}</span>
     </div>
     <div class="verdict">${liveP != null
       ? `Ahora: ${esc(liveFav.abbr)} <b>${pct(liveP)}</b>`
       : `Previo: ${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}`}</div>
-    <div class="rowline"><span>Previo al salto</span><span>${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</span></div>
+    ${l.hasPregame === false ? '' : `<div class="rowline"><span>Previo al salto</span><span>${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</span></div>`}
   </a>`;
 }
 
@@ -1107,6 +1108,7 @@ async function fetchProxyLive() {
     return {
       id: local?.id ?? key,
       key,
+      hasPregame: Boolean(local),
       state: g.s === 'live' ? 'in_progress' : g.s === 'final' ? 'final' : 'scheduled',
       period: g.p,
       clock: clockToPt(g.c),
@@ -1137,30 +1139,6 @@ function parseClockSeconds(v) {
   return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
 }
 
-async function fetchProxyLive() {
-  const res = await fetch(`${LIVE_PROXY}?path=scoreboard`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`proxy ${res.status}`);
-  const body = await res.json();
-  const games = (body.scoreboard?.games ?? []).map((g) => {
-    const clock = parseClockSeconds(g.gameClock);
-    const existing = DB.live.find((l) => l.id === g.gameId);
-    const pre = existing?.margin ?? 0;
-    const live = g.gameStatus === 2;
-    return {
-      id: g.gameId,
-      state: g.gameStatus === 3 ? 'final' : live ? 'in_progress' : 'scheduled',
-      period: g.period,
-      clock: g.gameClock,
-      clockSeconds: clock,
-      homeScore: g.homeTeam?.score ?? 0,
-      awayScore: g.awayTeam?.score ?? 0,
-      marginPregame: pre,
-      pLive: live ? inGameProb(pre, g.homeTeam?.score ?? 0, g.awayTeam?.score ?? 0, g.period, clock) : null,
-    };
-  });
-  return { generated_at: new Date().toISOString(), games };
-}
-
 async function pollLive() {
   try {
     const j = LIVE_PROXY
@@ -1180,7 +1158,24 @@ async function pollLive() {
     for (const g of j.games) {
       if (g.state !== 'in_progress' || DB.live.some((l) => l.id === g.id)) continue;
       const pred = DB.predictions.find((p) => p.id === g.id);
-      if (pred) DB.live.push({ ...pred, homeScore: g.homeScore, awayScore: g.awayScore, period: g.period, clock: g.clock, pLive: g.pLive });
+      const [awayAbbr, homeAbbr] = String(g.key ?? '').split('@');
+      if (pred) {
+        DB.live.push({ ...pred, homeScore: g.homeScore, awayScore: g.awayScore, period: g.period, clock: g.clock, pLive: g.pLive, hasPregame: true });
+      } else {
+        DB.live.push({
+          id: g.id,
+          home: { id: 0, abbr: homeAbbr, name: homeAbbr },
+          away: { id: 0, abbr: awayAbbr, name: awayAbbr },
+          p: 0.5,
+          margin: 0,
+          hasPregame: false,
+          homeScore: g.homeScore,
+          awayScore: g.awayScore,
+          period: g.period,
+          clock: g.clock,
+          pLive: g.pLive,
+        });
+      }
     }
 
     for (const l of DB.live) {
