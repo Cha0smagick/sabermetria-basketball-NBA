@@ -93,10 +93,13 @@ const boxRows = await sql<BoxRow[]>`
 
 // ---------------- tiros: rejilla normalizada por equipo
 
-const shotRows = await sql<{ team_id: number; px: number; py: number; made: boolean }[]>`
-  select e.team_id,
-         (5.25 + e.y / 10.0)::float8 as px,
-         (25 + e.x / 10.0)::float8 as py,
+const shotRows = await sql<
+  { team_id: number; player_id: number | null; dist: number; lat: number; is3: boolean; made: boolean }[]
+>`
+  select e.team_id, e.player_id,
+         (e.y / 10.0)::float8 as dist,
+         (e.x / 10.0)::float8 as lat,
+         (e.event_type = '3pt') as is3,
          (e.shot_result = 'Made') as made
   from core.pbp_events e
   join core.games g on g.game_id = e.game_id
@@ -108,6 +111,26 @@ const shotRows = await sql<{ team_id: number; px: number; py: number; made: bool
     and e.y between -20 and 470
     and e.x between -250 and 250
 `;
+
+type Shot = { team: number; px: number; py: number; made: boolean; dist: number; lat: number; is3: boolean; player: number | null };
+
+export function zoneOf(dist: number, is3: boolean, px: number): string {
+  if (is3) return px <= 14.2 ? 'corner3' : 'above3';
+  if (dist <= 4) return 'rim';
+  if (dist <= 9) return 'paint';
+  return 'mid';
+}
+
+const shots: Shot[] = shotRows.map((s) => ({
+  team: s.team_id,
+  px: 5.25 + s.dist,
+  py: 25 + s.lat,
+  made: s.made,
+  dist: s.dist,
+  lat: s.lat,
+  is3: s.is3,
+  player: s.player_id,
+}));
 
 function bucketShots(rows: { px: number; py: number; made: boolean }[]) {
   const CELL_X = 47 / 14;
@@ -125,14 +148,52 @@ function bucketShots(rows: { px: number; py: number; made: boolean }[]) {
   return [...cells.values()].filter((c) => c.att > 0);
 }
 
+// tasas de liga por zona: la base del xPPS
+const zoneStats = new Map<string, { att: number; made: number; points: number }>();
+for (const s of shots) {
+  const z = zoneOf(s.dist, s.is3, s.px);
+  const cur = zoneStats.get(z) ?? { att: 0, made: 0, points: 0 };
+  cur.att++;
+  if (s.made) {
+    cur.made++;
+    cur.points += s.is3 ? 3 : 2;
+  }
+  zoneStats.set(z, cur);
+}
+const zoneFg = new Map([...zoneStats].map(([z, v]) => [z, v.att ? v.made / v.att : 0]));
+
+const zoneTable = [...zoneStats]
+  .map(([zone, v]) => ({
+    zone,
+    att: v.att,
+    made: v.made,
+    fg: v.att ? +((v.made / v.att) * 100).toFixed(1) : 0,
+    pps: v.att ? +(v.points / v.att).toFixed(2) : 0,
+    xpps: +((v.att ? v.made / v.att : 0) * (zone.startsWith('corner') || zone.startsWith('above') ? 3 : 2)).toFixed(2),
+  }))
+  .sort((a, b) => b.att - a.att);
+
 const shotsByTeam = new Map<number, { px: number; py: number; made: boolean }[]>();
 for (const s of shotRows) {
   const arr = shotsByTeam.get(s.team_id) ?? [];
-  arr.push(s);
+  arr.push({ px: 5.25 + s.dist, py: 25 + s.lat, made: s.made });
   shotsByTeam.set(s.team_id, arr);
 }
-const leagueShots = bucketShots(shotRows);
+
+// xPPS por equipo
+const xppsByTeam = new Map<number, { att: number; xpts: number; pts: number }>();
+for (const s of shots) {
+  const z = zoneOf(s.dist, s.is3, s.px);
+  const cur = xppsByTeam.get(s.team) ?? { att: 0, xpts: 0, pts: 0 };
+  cur.att++;
+  cur.xpts += (zoneFg.get(z) ?? 0) * (s.is3 ? 3 : 2);
+  if (s.made) cur.pts += s.is3 ? 3 : 2;
+  xppsByTeam.set(s.team, cur);
+}
+
+const leagueShots = bucketShots(shots);
 const leagueGrid = new Map(leagueShots.map((c) => [`${Math.round(c.x)},${Math.round(c.y)}`, c]));
+
 
 // ---------------- Elo walk-forward
 
@@ -223,9 +284,13 @@ const teams = raw.map((t) => {
       },
       { w: 0, l: 0 },
     );
+  const xs = xppsByTeam.get(t.id);
   return {
   ...t,
   last10: recent,
+  shotQuality: xs ? +((xs.pts - xs.xpts) / xs.att).toFixed(3) : 0,
+  xpps: xs ? +(xs.xpts / xs.att).toFixed(2) : 0,
+  pps: xs ? +(xs.pts / xs.att).toFixed(2) : 0,
   ortg: +t.ortg.toFixed(1),
   drtg: +t.drtg.toFixed(1),
   net: +t.net.toFixed(1),
@@ -356,12 +421,89 @@ const predictions = upcoming
   })
   .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
+// ---------------- jugadores: tiros, zonas, xPPS y últimos partidos
+
+type ZoneAgg = { att: number; made: number; pts: number; xpts: number };
+const playerShotAgg = new Map<number, { att: number; pts: number; xpts: number; zones: Map<string, ZoneAgg> }>();
+for (const s of shots) {
+  if (!s.player) continue;
+  const z = zoneOf(s.dist, s.is3, s.px);
+  const value = s.is3 ? 3 : 2;
+  const agg = playerShotAgg.get(s.player) ?? { att: 0, pts: 0, xpts: 0, zones: new Map<string, ZoneAgg>() };
+  agg.att++;
+  agg.pts += s.made ? value : 0;
+  agg.xpts += (zoneFg.get(z) ?? 0) * value;
+  const za = agg.zones.get(z) ?? { att: 0, made: 0, pts: 0, xpts: 0 };
+  za.att++;
+  if (s.made) { za.made++; za.pts += value; }
+  za.xpts += (zoneFg.get(z) ?? 0) * value;
+  agg.zones.set(z, za);
+  playerShotAgg.set(s.player, agg);
+}
+
+interface RecentRow {
+  player_id: number; game_date: Date; pts: number; reb: number; ast: number; minutes: number; opp: string;
+}
+const recentRows = await sql<RecentRow[]>`
+  select player_id, game_date, pts, reb, ast, minutes::float8 as minutes, opp from (
+    select p.player_id, g.game_date, p.pts, p.reb, p.ast, p.minutes,
+           case when p.team_id = g.home_team_id then a.abbreviation else h.abbreviation end as opp,
+           row_number() over (partition by p.player_id order by g.game_date desc) as rn
+    from core.player_box p
+    join core.games g on g.game_id = p.game_id
+    join core.v_games_valid v on v.game_id = g.game_id
+    join core.teams h on h.team_id = g.home_team_id
+    join core.teams a on a.team_id = g.away_team_id
+    where g.state = 'final' and g.season_type = 'regular' and g.season_id = ${season}
+      and p.minutes > 0
+  ) t where rn <= 10 order by player_id, game_date desc
+`;
+
+const recentByPlayer = new Map<number, RecentRow[]>();
+for (const r of recentRows) {
+  const arr = recentByPlayer.get(r.player_id) ?? [];
+  arr.push(r);
+  recentByPlayer.set(r.player_id, arr);
+}
+
+const buildPlayerDetails = () => playerRows.slice(0, 250).map((p) => {
+  const sa = playerShotAgg.get(p.id);
+  const zones = sa
+    ? [...sa.zones].map(([zone, z]) => ({
+        zone,
+        att: z.att,
+        made: z.made,
+        fg: z.att ? +((z.made / z.att) * 100).toFixed(1) : 0,
+        pps: z.att ? +(z.pts / z.att).toFixed(2) : 0,
+        xpps: z.att ? +(z.xpts / z.att).toFixed(2) : 0,
+      })).sort((a, b) => b.att - a.att)
+    : [];
+  const shotsOfPlayer = shots.filter((s) => s.player === p.id).map((s) => ({ px: s.px, py: s.py, made: s.made }));
+  return {
+    ...p,
+    shotQuality: sa ? +((sa.pts - sa.xpts) / sa.att).toFixed(3) : 0,
+    xpps: sa ? +(sa.xpts / sa.att).toFixed(2) : 0,
+    pps: sa ? +(sa.pts / sa.att).toFixed(2) : 0,
+    zones,
+    shots: bucketShots(shotsOfPlayer),
+    recent: (recentByPlayer.get(p.id) ?? []).map((r) => ({
+      date: r.game_date,
+      opp: r.opp,
+      pts: r.pts,
+      reb: r.reb,
+      ast: r.ast,
+      min: +Number(r.minutes).toFixed(1),
+    })),
+  };
+});
+
 // ---------------- jugadores
 
 const players = await sql<
-  { player_id: number; name: string; team_id: number; team: string; gp: number; mp: number; pts: number; reb: number; ast: number; stl: number; blk: number; fgm: number; fga: number; fg3m: number; fg3a: number; ftm: number; fta: number }[]
+  { player_id: number; name: string; team_id: number; team: string; gp: number; mp: number; pts: number; reb: number; ast: number; stl: number; blk: number; fgm: number; fga: number; fg3m: number; fg3a: number; ftm: number; fta: number; from_year: string | null; to_year: string | null }[]
 >`
   select p.player_id, pl.full_name as name, p.team_id, t.abbreviation as team,
+    pl.extra->>'from_year' as from_year, pl.extra->>'to_year' as to_year,
     count(*)::int as gp, sum(p.minutes)::float8 as mp,
     sum(p.pts)::int as pts, sum(p.reb)::int as reb, sum(p.ast)::int as ast,
     sum(p.stl)::int as stl, sum(p.blk)::int as blk,
@@ -375,7 +517,7 @@ const players = await sql<
   join core.teams t on t.team_id = p.team_id
   where g.state = 'final' and g.season_type = 'regular' and g.season_id = ${season}
     and p.minutes > 0
-  group by p.player_id, pl.full_name, p.team_id, t.abbreviation
+  group by p.player_id, pl.full_name, p.team_id, t.abbreviation, pl.extra
   having sum(p.minutes) > 50
   order by sum(p.pts) desc
 `;
@@ -385,6 +527,8 @@ const playerRows = players.map((p) => ({
   name: p.name,
   teamId: p.team_id,
   team: p.team,
+  from: p.from_year ? Number(p.from_year) : null,
+  to: p.to_year ? Number(p.to_year) : null,
   gp: p.gp,
   mpg: +(p.mp / p.gp).toFixed(1),
   ppg: +(p.pts / p.gp).toFixed(1),
@@ -465,6 +609,25 @@ const model = {
   ],
 };
 
+const lastByTeam = new Map<number, Date>();
+for (const g of games) {
+  for (const id of [g.home_team_id, g.away_team_id]) {
+    const prev = lastByTeam.get(id);
+    if (!prev || g.game_date > prev) lastByTeam.set(id, g.game_date);
+  }
+}
+const nextByTeam = new Map<number, { date: string; opp: string; home: boolean }>();
+for (const g of upcoming) {
+  const home = g.homeTeam.teamId;
+  const away = g.awayTeam.teamId;
+  if (!nextByTeam.has(home) && byId.has(home)) {
+    nextByTeam.set(home, { date: g.gameDateTimeUTC, opp: byId.get(away)?.abbr ?? '?', home: true });
+  }
+  if (!nextByTeam.has(away) && byId.has(away)) {
+    nextByTeam.set(away, { date: g.gameDateTimeUTC, opp: byId.get(home)?.abbr ?? '?', home: false });
+  }
+}
+
 // ---------------- escritura
 
 const write = (name: string, value: unknown) =>
@@ -475,6 +638,7 @@ await Promise.all([
   write('games.json', gameRows),
   write('predictions.json', predictions),
   write('players.json', playerRows.slice(0, 250)),
+  write('zones.json', zoneTable),
   write('model.json', model),
   write('meta.json', meta),
   write('sources.json', sources),
@@ -482,10 +646,24 @@ await Promise.all([
 ]);
 
 await Promise.all(
+  buildPlayerDetails().map((d) => write(`player-${d.id}.json`, d)),
+);
+
+await Promise.all(
   teams.map((t) => {
-    const rows = shotRows.filter((s) => s.team_id === t.id);
+    const rows = shotRows
+      .filter((s) => s.team_id === t.id)
+      .map((s) => ({ px: 5.25 + s.dist, py: 25 + s.lat, made: s.made }));
+    const next = nextByTeam.get(t.id) ?? null;
+    const last = lastByTeam.get(t.id) ?? null;
+    const restDays =
+      next && last
+        ? Math.max(0, Math.round((new Date(next.date).getTime() - last.getTime()) / 864e5) - 1)
+        : null;
     return write(`team-${t.id}.json`, {
       ...t,
+      nextGame: next,
+      restDays,
       games: (teamGames.get(t.id) ?? []).reverse().slice(0, 15),
       shots: bucketShots(rows),
       roster: playerRows.filter((p) => p.teamId === t.id).slice(0, 12),

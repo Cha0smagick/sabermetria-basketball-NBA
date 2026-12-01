@@ -49,6 +49,7 @@ Abre `http://localhost:3109/docs` para Swagger UI.
 | `#/compare?a=&b=` | selector de dos equipos, predicción, barras comparadas, distribución del margen, H2H |
 | `#/game/:id` | previa con probabilidad/margen/total, o box score si ya se jugó |
 | `#/players` | líderes con enlaces a su equipo |
+| `#/player/:id` | foto oficial, zonas de tiro con PPS/xPPS, mapa de tiro, últimos 10 partidos y carrera |
 | `#/model` | Brier walk-forward, σ, fórmula y límites |
 | `#/data` | cobertura, checks, cuarentena y fuentes |
 

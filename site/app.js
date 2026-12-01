@@ -9,6 +9,11 @@ const fmtTime = (iso) =>
   new Date(iso).toLocaleString('es', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const sign = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
 const link = (href, text, cls = '') => `<a class="${cls}" href="${esc(href)}">${esc(text)}</a>`;
+const logo = (id, size = 18) =>
+  `<img class="logo" src="https://cdn.nba.com/logos/nba/${id}/global/L/logo.svg" width="${size}" height="${size}" alt="" loading="lazy">`;
+const headshot = (id, width = 150) =>
+  `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
+const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
 const DB = { teams: [], games: [], predictions: [], players: [], model: null, meta: null, sources: [], leagueShots: [] };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
@@ -169,6 +174,16 @@ async function loadTeam(id) {
   return data;
 }
 
+const playerCache = new Map();
+async function loadPlayer(id) {
+  if (playerCache.has(id)) return playerCache.get(id);
+  const r = await fetch(`data/player-${id}.json`, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`player-${id}.json → ${r.status}`);
+  const data = await r.json();
+  playerCache.set(id, data);
+  return data;
+}
+
 // ------------------------------------------------------------------ views
 
 function homeView() {
@@ -179,7 +194,7 @@ function homeView() {
       const prob = Math.max(p.p, 1 - p.p);
       return `<a class="card pred" href="#/game/${esc(p.id)}">
         <div class="when">${esc(fmtTime(p.date))}</div>
-        <div class="matchup"><span>${esc(p.away.abbr)} @ ${esc(p.home.abbr)}</span><span class="prob">${pct(prob)}</span></div>
+        <div class="matchup"><span>${logo(p.away.id, 16)} ${esc(p.away.abbr)} @ ${logo(p.home.id, 16)} ${esc(p.home.abbr)}</span><span class="prob">${pct(prob)}</span></div>
         <div class="verdict">${esc(fav.abbr)} gana por <b>${n1(Math.abs(p.margin))}</b></div>
         <div class="rowline"><span>Total</span><span>${n1(p.total)}</span></div>
         <div class="rowline"><span>Rango 80 %</span><span>${n1(Math.min(p.p10, p.p90))} a ${n1(Math.max(p.p10, p.p90))}</span></div>
@@ -225,7 +240,7 @@ function teamsView() {
   const rows = DB.teams
     .map(
       (t) => `<tr>
-      <td>${link(`#/team/${t.id}`, t.abbr, 'strong')} ${esc(t.name)}</td>
+      <td>${logo(t.id, 16)} ${link(`#/team/${t.id}`, t.abbr, 'strong')} ${esc(t.name)}</td>
       <td>${t.gp}</td><td>${t.w}-${t.l}</td>
       <td class="${sign(t.net)}">${n1(t.net)}</td>
       <td>${n1(t.ortg)}</td><td>${n1(t.drtg)}</td><td>${n1(t.pace)}</td>
@@ -284,15 +299,21 @@ async function teamView(id) {
     )
     .join('');
   const roster = t.roster
-    .map((p) => `<tr><td>${esc(p.name)}</td><td>${p.gp}</td><td>${n1(p.ppg)}</td><td>${n1(p.rpg)}</td><td>${n1(p.apg)}</td><td>${n1(p.ts)}</td></tr>`)
+    .map((p) => `<tr><td>${link(`#/player/${p.id}`, p.name)}</td><td>${p.gp}</td><td>${n1(p.ppg)}</td><td>${n1(p.rpg)}</td><td>${n1(p.apg)}</td><td>${n1(p.ts)}</td></tr>`)
     .join('');
 
   return `
     <p class="crumbs">${link('#/teams', '← Equipos')}</p>
     <header class="team-head">
-      <div>
-        <h2>${esc(t.name)}</h2>
-        <p class="hint">${t.conference} · ${t.division} · ${t.w}-${t.l} (${pct(t.winPct, 1)}) · local ${t.home.w}-${t.home.l} · visitante ${t.away.w}-${t.away.l}</p>
+      <div class="team-title">
+        ${logo(t.id, 44)}
+        <div>
+          <h2>${esc(t.name)}</h2>
+          <p class="hint">${t.conference} · ${t.division} · ${t.w}-${t.l} (${pct(t.winPct, 1)}) · local ${t.home.w}-${t.home.l} · visitante ${t.away.w}-${t.away.l}</p>
+          ${t.nextGame
+            ? `<p class="hint">Próximo: ${t.nextGame.home ? 'vs' : '@'} ${esc(t.nextGame.opp)} el ${fmtTime(t.nextGame.date)}${t.restDays !== null ? ` · ${t.restDays} día(s) de descanso` : ''}</p>`
+            : '<p class="hint">Sin próximo partido en el calendario ingestado.</p>'}
+        </div>
       </div>
       <div class="tiles">
         <div><span>Net</span><b class="${sign(t.net)}">${n1(t.net)}</b></div>
@@ -300,6 +321,7 @@ async function teamView(id) {
         <div><span>DRtg</span><b>${n1(t.drtg)}</b></div>
         <div><span>Pace</span><b>${n1(t.pace)}</b></div>
         <div><span>Elo</span><b>${t.elo}</b></div>
+        <div><span>Calidad/100</span><b class="${sign(t.shotQuality)}">${t.shotQuality > 0 ? '+' : ''}${(t.shotQuality * 100).toFixed(1)}</b></div>
       </div>
     </header>
     <section>
@@ -461,11 +483,70 @@ function compareView(params) {
     </section>`;
 }
 
+async function playerView(id) {
+  const p = await loadPlayer(id);
+  const t = teamById().get(p.teamId);
+  const zones = p.zones
+    .map(
+      (z) => `<tr>
+        <td>${esc(ZONE_LABEL[z.zone] ?? z.zone)}</td>
+        <td>${z.att}</td><td>${z.made}</td><td>${n1(z.fg)}</td>
+        <td>${z.pps.toFixed(2)}</td><td>${z.xpps.toFixed(2)}</td>
+        <td class="${sign(z.pps - z.xpps)}">${((z.pps - z.xpps) * 100).toFixed(1)}</td>
+      </tr>`,
+    )
+    .join('');
+  const recent = p.recent
+    .map(
+      (g) => `<tr><td>${fmtDate(g.date)}</td><td>${esc(g.opp)}</td><td>${n1(g.min)}</td><td>${g.pts}</td><td>${g.reb}</td><td>${g.ast}</td></tr>`,
+    )
+    .join('');
+  return `
+    <p class="crumbs">${link('#/players', '← Jugadores')}${t ? ` · ${link(`#/team/${t.id}`, t.name)}` : ''}</p>
+    <header class="player-head">
+      ${headshot(p.id)}
+      <div>
+        <h2>${esc(p.name)}</h2>
+        <p class="hint">${t ? link(`#/team/${t.id}`, t.name) : esc(p.team)} · ${p.gp} partidos · ${n1(p.mpg)} min por partido${p.from ? ` · NBA desde ${p.from}` : ''}</p>
+        <div class="tiles">
+          <div><span>PPG</span><b>${n1(p.ppg)}</b></div>
+          <div><span>RPG</span><b>${n1(p.rpg)}</b></div>
+          <div><span>APG</span><b>${n1(p.apg)}</b></div>
+          <div><span>TS%</span><b>${n1(p.ts)}</b></div>
+          <div><span>PPS</span><b>${p.pps.toFixed(2)}</b></div>
+          <div><span>xPPS</span><b>${p.xpps.toFixed(2)}</b></div>
+          <div><span>Calidad/100</span><b class="${sign(p.shotQuality)}">${p.shotQuality > 0 ? '+' : ''}${(p.shotQuality * 100).toFixed(1)}</b></div>
+        </div>
+      </div>
+    </header>
+    <section class="two">
+      <div>
+        <h2>Tiros por zona</h2>
+        <p class="hint">xPPS = puntos esperados por tiro según la media de la liga en esa zona. Calidad = PPS − xPPS.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Zona</th><th>TC</th><th>Anot.</th><th>FG%</th><th>PPS</th><th>xPPS</th><th>±/100</th></tr></thead>
+          <tbody>${zones || '<tr><td colspan="7">Sin tiros registrados.</td></tr>'}</tbody>
+        </table></div>
+      </div>
+      <div>
+        <h2>Mapa de tiro</h2>
+        ${courtChart(p.shots, DB.leagueShots)}
+      </div>
+    </section>
+    <section>
+      <h2>Últimos 10 partidos</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Fecha</th><th>Rival</th><th>Min</th><th>PTS</th><th>REB</th><th>AST</th></tr></thead>
+        <tbody>${recent || '<tr><td colspan="6">Sin partidos.</td></tr>'}</tbody>
+      </table></div>
+    </section>`;
+}
+
 function playersView() {
   const rows = DB.players
     .map(
       (p) => `<tr>
-      <td>${link(`#/team/${p.teamId}`, p.team)}</td><td>${esc(p.name)}</td><td>${p.gp}</td>
+      <td>${link(`#/team/${p.teamId}`, p.team)}</td><td>${link(`#/player/${p.id}`, p.name, 'strong')}</td><td>${p.gp}</td>
       <td>${n1(p.mpg)}</td><td>${n1(p.ppg)}</td><td>${n1(p.rpg)}</td><td>${n1(p.apg)}</td>
       <td>${n1(p.spg)}</td><td>${n1(p.bpg)}</td><td>${n1(p.ts)}</td><td>${n1(p.tpPct)}</td><td>${n1(p.ftPct)}</td>
     </tr>`,
@@ -539,6 +620,7 @@ async function render() {
   window.scrollTo(0, 0);
   try {
     if (view === 'team' && parts[1]) app.innerHTML = await teamView(Number(parts[1]));
+    else if (view === 'player' && parts[1]) app.innerHTML = await playerView(Number(parts[1]));
     else if (view === 'game' && parts[1]) app.innerHTML = gameView(parts[1]);
     else if (view === 'compare') {
       app.innerHTML = compareView(params);

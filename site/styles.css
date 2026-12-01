@@ -138,3 +138,9 @@ footer { border-top: 1px solid var(--line); padding: 18px 24px 40px; color: var(
 footer p { margin: 4px 0; }
 
 code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+.logo { display: inline-block; vertical-align: -3px; margin-right: 3px; }
+.head { border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); object-fit: cover; }
+.player-head { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 6px; }
+.player-head h2 { margin: 0 0 2px; font-size: 22px; }
+.team-title { display: flex; gap: 14px; align-items: center; }

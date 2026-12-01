@@ -62,7 +62,15 @@ insert into ops.sources (id, name, url, auth, cadence, license, status, notes) v
   ('espn_sdv','ESPN via sportsdataverse','https://github.com/sportsdataverse/sportsdataverse-data/releases','ninguna','diaria','no documentada','available',
    'Acceso directo a site.api.espn.com devuelve 403; solo releases normalizados.'),
   ('bdl','BallDontLie','https://www.balldontlie.io/','API key','diaria','ToS del proveedor','rejected',
-   'Requiere plan de pago para lesiones, lineups y odds. Presupuesto 0; descartada en v1.')
+   'Requiere plan de pago para lesiones, lineups y odds. Presupuesto 0; descartada en v1.'),
+  ('shufinskiy_nba_data','shufinskiy/nba_data (GitHub)','https://github.com/shufinskiy/nba_data','ninguna','una vez por temporada','Apache-2.0','available',
+   'PBP 1996/97+, tiros y matchups. ~11 MB comprimido por temporada. Verificado: list_data.txt y HEAD 200.'),
+  ('nba_api_docs','swar/nba_api (GitHub, respuestas)','https://github.com/swar/nba_api','ninguna','manual','MIT','wired',
+   'Respuestas capturadas de stats.nba.com: commonallplayers (5.103 jugadores, carrera y equipo). Ingesta en scripts/ingest-bios.ts.'),
+  ('nbadb','wyattowalsh/nbadb (GitHub)','https://github.com/wyattowalsh/nbadb','ninguna','manual','MIT','available',
+   'Extraccion de stats.nba.com a SQL. Dataset-metadata de 1,7 MB. Pendiente evaluar volumen.'),
+  ('llimllib_nba_data','llimllib/nba_data (GitHub)','https://github.com/llimllib/nba_data','ninguna','diaria','sin licencia','available',
+   'Dumps de stats.nba.com y ESPN Analytics. Repo pequeno; revisar antes de cablear.')
 on conflict (id) do update set
   name = excluded.name, url = excluded.url, auth = excluded.auth,
   cadence = excluded.cadence, license = excluded.license,
