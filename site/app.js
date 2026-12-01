@@ -1126,6 +1126,16 @@ async function pollLive() {
     if (!j) return;
     DB.liveLive = j;
     const map = new Map(j.games.map((g) => [g.id, g]));
+
+    // los partidos que terminan salen de "en vivo"; los que empiezan entran desde el calendario
+    const running = new Set(j.games.filter((g) => g.state === 'in_progress').map((g) => g.id));
+    DB.live = DB.live.filter((l) => running.has(l.id));
+    for (const g of j.games) {
+      if (g.state !== 'in_progress' || DB.live.some((l) => l.id === g.id)) continue;
+      const pred = DB.predictions.find((p) => p.id === g.id);
+      if (pred) DB.live.push({ ...pred, homeScore: g.homeScore, awayScore: g.awayScore, period: g.period, clock: g.clock, pLive: g.pLive });
+    }
+
     for (const l of DB.live) {
       const g = map.get(l.id);
       if (!g) continue;
