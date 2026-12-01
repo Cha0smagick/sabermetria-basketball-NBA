@@ -1,0 +1,82 @@
+# status.md
+
+Actualizar al cerrar cada fase. No al final del proyecto.
+
+| Fecha | Fase | Estado | Evidencia |
+|---|---|---|---|
+| 2026-11-30 | M0 — Planeación | **cerrada** | 10 documentos; 6 fuentes verificadas; patrón de casa adoptado |
+| 2026-12-01 | M0 — Andamio | **cerrada** | `npm run db:migrate` → 1 migración + seed: 30 equipos, 81 temporadas, 6 fuentes |
+| 2026-12-01 | M1 — Ingesta (parcial) | **en curso** | 3 partidos reales con box + PBP: 1.640 eventos, 6 docs crudos; 18/18 checks |
+| — | M1 — Backfill 1997→2024 | pendiente | |
+| — | M2 — Métricas base | pendiente | |
+| — | M3 — Métricas avanzadas | pendiente | |
+| — | M4 — Predicción de partido | pendiente | |
+| — | M5 — Simulación de temporada | pendiente | |
+| — | M6 — API completa | pendiente | 11 rutas de las ~30 del contrato |
+| — | M7 — Dashboard | pendiente | |
+| — | M8 — Operación | pendiente | |
+
+## Evidencia de M0 (ejecutada, no declarada)
+
+```
+$ npm run db:migrate
++ 001_init.sql
+~ seed 001_seed.sql
+listo: 1 migración(es) nueva(s) · 30 equipos · 81 temporadas · 6 fuentes
+
+$ npm run fixtures
+ok 0022400001 2024-25 final 117-116 · 35 jugadores · 538 eventos
+ok 0022300001 2023-24 final 116-121 · 35 jugadores · 576 eventos
+ok 0022200001 2022-23 final 117-126 · 33 jugadores · 526 eventos
+total: 3 partidos · 1640 eventos · 6 docs crudos
+
+$ npm run validate
+18/18 checks OK en esta pasada · histórico: 18 checks, 0 fallos, 3 partidos
+
+$ npm test
+Test Files  1 passed (1) · Tests  8 passed (8)
+
+$ npm run check:openapi
+openapi.json coincide con el código.
+
+$ npm run typecheck
+(sin salida: 0 errores)
+```
+
+API comprobada con `fetch` real:
+
+```
+game     200  coverage=full  minutesType=number  boxRows=2
+pbp      200  events=538     playerId0=no        clockType=number
+página 1 200  0022400001     cursor=true
+página 2 200  0022300001     distinto=true
+404      404  Game not found
+etag     304  (If-None-Match revalidado)
+openapi  200  11 paths
+```
+
+## Hallazgos operativos
+
+1. **`cdn.nba.com` da 403 desde PowerShell y `curl.exe`, 200 desde Node con headers completos.** El ingestor usa `fetch` de Node con UA, `referer`, `origin` y `sec-fetch-*`. Queda registrado porque cualquier reintento con otra herramienta fallará sin motivo aparente.
+2. **`shotResult` no está en `actionType`.** El PBP marca `actionType: "2pt"` y el resultado en `shotResult: "Made"`. Se añadió la columna `shot_result` (migración 002). Sin ella, la validación PBP↔box es imposible.
+3. **`computed_at` no puede ser `new Date()` por respuesta.** Rompía el ETag (siempre 200, nunca 304). Ahora es estable por proceso y, en el detalle de partido, refleja `updated_at`.
+4. **Las validaciones necesitan `run_id`.** Sin él no se distingue un fallo corregido de un fallo vigente. Migración 003.
+
+## Decisiones cerradas (2026-11-30)
+
+1. **Alcance:** personal / investigación. Sin licencia comercial.
+2. **Presupuesto:** 0 €. Solo open source y endpoints abiertos.
+3. **Stack:** TypeScript + Fastify 5 + Postgres 16; Python solo para modelos.
+4. **Histórico:** 1997→hoy completo; 1946–1996 solo box score si la fuente lo permite.
+5. **Lesiones y odds:** fuera de v1. Se declaran `unavailable`.
+
+## Bloqueos abiertos
+
+Ninguno. El siguiente paso es el backfill histórico (`scripts/backfill.ts`, `tar.xz` + `COPY`), que es la tarea más pesada de M1.
+
+## Verdades incómodas registradas
+
+- No existe fuente gratuita fiable de lesiones/alineaciones. Es el mayor error de la predicción.
+- Ningún modelo de partido NBA supera ~70 % de acierto.
+- `stats.nba.com` bloquea IPs de cloud; los agregados deben salir de IP residencial.
+- Los datos de NBA.com están bajo ToS restrictivos: producto personal, no API comercial.
