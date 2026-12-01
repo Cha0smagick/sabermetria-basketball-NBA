@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: refresh
@@ -20,6 +22,9 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     services:
       postgres:
@@ -66,3 +71,11 @@ jobs:
             git commit -m "data: actualizacion $(date -u +%Y-%m-%dT%H:%M)"
             git push
           fi
+
+      # Un push con GITHUB_TOKEN no dispara otros workflows, así que se despliega aquí.
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
