@@ -8,6 +8,7 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-01 | M0 — Andamio | **cerrada** | `npm run db:migrate` → 1 migración + seed: 30 equipos, 81 temporadas, 6 fuentes |
 | 2026-12-01 | M1 — Ingesta temporada | **cerrada** | 365 partidos (295 regular + 70 preseason), 217.219 eventos; 2 partidos en cuarentena |
 | 2026-12-01 | Web pública | **en vivo** | https://cha0smagick.github.io/sabermetria-basketball-NBA/ — 30 equipos, 400 jugadores, 40 predicciones |
+| 2026-12-01 | Dashboard v2 | **en vivo** | Router, fichas de equipo, comparador, mapas de tiro, gráficas SVG. 51.128 tiros con coordenadas normalizadas |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |
@@ -16,6 +17,18 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | — | M6 — API completa | pendiente | 11 rutas de las ~30 del contrato |
 | — | M7 — Dashboard | pendiente | |
 | — | M8 — Operación | pendiente | |
+
+## Dashboard v2 (2026-12-01)
+
+Publicado y verificado en navegador real sobre Pages:
+
+- `#/` predicciones del día con veredicto ("HOU gana por 8,3"), total y rango 80 %; dispersión ataque vs defensa.
+- `#/team/:id` margen de los últimos 15 partidos (línea con eje cero), four factors contra la media de liga, mapa de tiro sobre media cancha, calendario con enlaces, roster.
+- `#/compare?a=&b=` dos selectores, intercambio, predicción, barras comparadas por fila, curva normal con la zona de victoria sombreada, H2H de la temporada.
+- `#/game/:id` previa con probabilidad/margen/total/rango, o box score si ya se jugó.
+- `#/data` cobertura, 2 partidos en cuarentena y fuentes.
+
+Hallazgo importante: las coordenadas de tiro de `data.nba.com` vienen en **décimas de pie desde el aro** (`x` lateral ±250, `y` distancia 0–800), no en un plano 94×50. La primera versión dibujaba basura; corregido a `px = 5,25 + y/10`, `py = 25 + x/10`.
 
 ## Evidencia de M1 (2026-12-01)
 
