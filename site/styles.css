@@ -44,6 +44,7 @@ strong, b { font-weight: 650; }
   border: 1px solid var(--line); background: rgba(18,24,33,.7);
   padding: 5px 11px; border-radius: 999px; font-size: 12px; color: var(--muted);
 }
+.badge.stale { color: var(--neg); border-color: #5a2a2a; background: rgba(242,104,95,.08); }
 .tabs {
   display: flex; gap: 2px; padding: 0 20px; max-width: 1320px; margin: 0 auto;
   border-bottom: 1px solid var(--line); overflow-x: auto; position: sticky; top: 0;

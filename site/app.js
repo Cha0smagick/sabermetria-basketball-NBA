@@ -1139,7 +1139,11 @@ async function pollLive() {
     const badge = $('#liveBadge');
     if (badge) {
       badge.hidden = false;
-      badge.textContent = age > 1800 ? 'marcador sin actualizar' : `en vivo · hace ${age < 60 ? `${age}s` : `${Math.round(age / 60)}m`}`;
+      const stale = age > 900;
+      badge.classList.toggle('stale', stale);
+      badge.textContent = stale
+        ? `marcador de hace ${Math.round(age / 60)} min`
+        : `en vivo · hace ${age < 60 ? `${age}s` : `${Math.round(age / 60)}m`}`;
       badge.title = `Último marcador: ${new Date(j.generated_at).toLocaleString('es')}`;
     }
     const { parts } = parseHash();
