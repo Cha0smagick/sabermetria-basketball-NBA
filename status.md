@@ -13,6 +13,7 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-01 | Dashboard v3 | **en vivo** | En vivo (6 partidos), calendario completo (924), radar de percentiles, heat en tablas, calibración, búsqueda de jugadores |
 | 2026-12-01 | Capa estadística | **en vivo** | Bootstrap por equipo, Jarque-Bera, t + signos, MCO con R², Brier con IC por bloques y p de permutación |
 | 2026-12-01 | Marcador en tiempo real | **en vivo** | Worker Cloudflare `sabermetria-live` → ESPN, CORS abierto, polling 15 s. El CDN de la NBA devuelve 403 a IPs de datacenter |
+| 2026-12-01 | Todo online | **cerrado** | Sin tareas locales: `refresh.yml` (Postgres efímero + ingesta + métricas + deploy) corre en GitHub. Verificado: run 46571449400 y 04:03 desplegado |
 | 2026-12-01 | Histórico | **cargado, sin UI** | 1.230 partidos 2024-25 desde shufinskiy (Apache-2.0): box derivado, zonas de tiro y ratings ajustados por rival |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
