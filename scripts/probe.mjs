@@ -28,5 +28,5 @@ for (const [k, u] of Object.entries(urls)) {
 }
 out.at = new Date().toISOString();
 out.runner = process.env.GITHUB_ACTIONS ? 'github' : 'local';
-writeFileSync('storage/probe.json', `${JSON.stringify(out, null, 2)}\n`);
+writeFileSync('probe.json', `${JSON.stringify(out, null, 2)}\n`);
 console.log(out);

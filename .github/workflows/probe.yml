@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "sabermetria-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add storage/probe.json
+          git add probe.json
           if ! git diff --quiet --cached; then
             git commit -m "probe: acceso desde runner"
             git push
