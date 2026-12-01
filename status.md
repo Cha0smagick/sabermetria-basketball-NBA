@@ -10,6 +10,8 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-01 | Web pública | **en vivo** | https://cha0smagick.github.io/sabermetria-basketball-NBA/ — 30 equipos, 400 jugadores, 40 predicciones |
 | 2026-12-01 | Dashboard v2 | **en vivo** | Router, fichas de equipo, comparador, mapas de tiro, gráficas SVG. 51.128 tiros con coordenadas normalizadas |
 | 2026-12-01 | Datos v3 | **en vivo** | xPPS por zona, fichas de 250 jugadores, logos y fotos, 5.249 bios desde GitHub, descanso por equipo |
+| 2026-12-01 | Dashboard v3 | **en vivo** | En vivo (6 partidos), calendario completo (924), radar de percentiles, heat en tablas, calibración, búsqueda de jugadores |
+| 2026-12-01 | Histórico | **cargado, sin UI** | 1.230 partidos 2024-25 desde shufinskiy (Apache-2.0): box derivado, zonas de tiro y ratings ajustados por rival |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
@@ -11,6 +13,7 @@
     "db:info": "tsx scripts/db-info.ts",
     "fixtures": "tsx scripts/fixtures.ts",
     "backfill": "tsx scripts/backfill-season.ts",
+    "history": "tsx scripts/backfill-history.ts",
     "validate": "tsx scripts/validate.ts",
     "ingest:bios": "tsx scripts/ingest-bios.ts",
     "audit:source": "tsx scripts/audit-source.ts",
@@ -28,8 +31,10 @@
     "@fastify/rate-limit": "^11.0.0",
     "@fastify/swagger": "^9.0.0",
     "@fastify/swagger-ui": "^6.0.0",
+    "csv-parse": "^7.0.3",
     "fastify": "^5.2.0",
     "postgres": "^3.4.5",
+    "xz-decompress": "^0.2.3",
     "zod": "^3.24.0"
   },
   "devDependencies": {

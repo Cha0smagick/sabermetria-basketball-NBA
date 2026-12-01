@@ -27,18 +27,18 @@ const body = schedule.body as {
 const games = body.leagueSchedule.gameDates.flatMap((d) => d.games);
 
 const finals = games
-  .filter((g) => g.gameStatus === 3 && /^\d{10}$/.test(g.gameId))
+  .filter((g) => g.gameStatus >= 2 && /^\d{10}$/.test(g.gameId))
   .filter((g) => !onlyRegular || g.gameId.startsWith('002'))
   .sort((a, b) => a.gameDateTimeUTC.localeCompare(b.gameDateTimeUTC));
 
 const existing = new Set(
-  (await sql<{ game_id: string }[]>`select game_id from core.games`).map((r) => r.game_id),
+  (await sql<{ game_id: string }[]>`select game_id from core.games where state = 'final'`).map((r) => r.game_id),
 );
 const knownTeams = new Set(
   (await sql<{ team_id: number }[]>`select team_id from core.teams`).map((r) => r.team_id),
 );
 const todo = finals
-  .filter((g) => !existing.has(g.gameId))
+  .filter((g) => g.gameStatus === 2 || !existing.has(g.gameId))
   .filter((g) => knownTeams.has(g.homeTeam.teamId) && knownTeams.has(g.awayTeam.teamId))
   .slice(0, limit);
 

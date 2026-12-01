@@ -148,10 +148,107 @@ function normalCurve(mu, sigma, { w = 560, h = 150 } = {}) {
   );
 }
 
-// ------------------------------------------------------------------ data
+function pctHeat(v) {
+  const t = Math.max(0, Math.min(100, Number(v))) / 100;
+  return `hsl(${Math.round(t * 120)} 65% 30%)`;
+}
+
+function radar(t) {
+  const axes = [
+    { label: 'ORtg', v: t.pct.ortg },
+    { label: 'DRtg', v: t.pct.drtg },
+    { label: 'Net', v: t.pct.net },
+    { label: 'Ritmo', v: t.pct.pace },
+    { label: 'eFG%', v: t.pct.efg },
+    { label: 'ORB%', v: t.pct.orbPct },
+  ];
+  const cx = 130, cy = 120, R = 86;
+  const pt = (i, val) => {
+    const a = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+    const r = (R * Math.max(0, Math.min(100, val))) / 100;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const rings = [25, 50, 75, 100]
+    .map((v) => {
+      const pts = axes.map((_, i) => pt(i, v).map((n) => n.toFixed(1)).join(',')).join(' ');
+      return `<polygon points="${pts}" fill="none" stroke="#24303d"/>`;
+    })
+    .join('');
+  const spokes = axes
+    .map((_, i) => {
+      const [x, y] = pt(i, 100);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#24303d"/>`;
+    })
+    .join('');
+  const poly = axes.map((a, i) => pt(i, a.v).map((n) => n.toFixed(1)).join(',')).join(' ');
+  const labels = axes
+    .map((a, i) => {
+      const [x, y] = pt(i, 122);
+      return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" class="axis" text-anchor="middle">${a.label}</text>`;
+    })
+    .join('');
+  return svgWrap(
+    `${rings}${spokes}
+     <polygon points="${poly}" fill="#f5a524" fill-opacity=".22" stroke="#f5a524" stroke-width="2"/>
+     ${labels}`,
+    260,
+    240,
+    'radar',
+  );
+}
+
+function netStrip(t) {
+  const all = DB.teams.map((x) => x.net);
+  const lo = Math.min(...all) - 1, hi = Math.max(...all) + 1;
+  const w = 640, h = 92, pad = 16;
+  const X = (v) => pad + ((v - lo) / (hi - lo)) * (w - pad * 2);
+  const dots = DB.teams
+    .map((x) => {
+      const y = 34 + ((x.id * 7) % 18);
+      const sel = x.id === t.id;
+      return `<circle cx="${X(x.net).toFixed(1)}" cy="${y}" r="${sel ? 6 : 3.5}" fill="${sel ? '#f5a524' : '#3a4a5e'}"><title>${esc(x.abbr)} ${n1(x.net)}</title></circle>${sel ? `<text x="${X(x.net).toFixed(1)}" y="18" class="axis" text-anchor="middle">${esc(x.abbr)}</text>` : ''}`;
+    })
+    .join('');
+  const ticks = [lo, 0, hi]
+    .map((v) => `<text x="${X(v).toFixed(1)}" y="76" class="axis" text-anchor="middle">${n1(v)}</text><line x1="${X(v)}" x2="${X(v)}" y1="62" y2="70" stroke="#24303d"/>`)
+    .join('');
+  return svgWrap(
+    `<line x1="${pad}" x2="${w - pad}" y1="62" y2="62" stroke="#24303d"/>${dots}${ticks}
+     <text x="${pad}" y="88" class="axis">peor net</text><text x="${w - pad}" y="88" class="axis" text-anchor="end">mejor net</text>`,
+    w,
+    h,
+  );
+}
+
+function calibrationChart(cal) {
+  if (!cal?.length) return '<p class="hint">Sin datos de calibración.</p>';
+  const w = 460, h = 320, pad = 54;
+  const X = (v) => pad + v * (w - pad - 16);
+  const Y = (v) => h - pad - v * (h - pad - 16);
+  const diag = `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#3a4a5e" stroke-dasharray="5 5"/>`;
+  const pts = cal
+    .map((c) => {
+      const r = 3 + Math.sqrt(c.n) * 0.7;
+      return `<circle cx="${X(c.p)}" cy="${Y(c.obs)}" r="${r.toFixed(1)}" fill="#f5a524" fill-opacity=".8"><title>previsto ${(c.p * 100).toFixed(0)}% · observado ${(c.obs * 100).toFixed(0)}% · n=${c.n}</title></circle>`;
+    })
+    .join('');
+  const line = cal
+    .map((c, i) => `${i ? 'L' : 'M'}${X(c.p).toFixed(1)},${Y(c.obs).toFixed(1)}`)
+    .join(' ');
+  const axes = `
+    <line x1="${pad}" y1="${h - pad}" x2="${w - 16}" y2="${h - pad}" stroke="#3a4a5e"/>
+    <line x1="${pad}" y1="${16}" x2="${pad}" y2="${h - pad}" stroke="#3a4a5e"/>
+    ${[0, 0.25, 0.5, 0.75, 1].map((v) => `<text x="${X(v)}" y="${h - pad + 16}" class="axis" text-anchor="middle">${v * 100}%</text>`).join('')}
+    ${[0, 0.25, 0.5, 0.75, 1].map((v) => `<text x="${pad - 8}" y="${Y(v) + 4}" class="axis" text-anchor="end">${v * 100}%</text>`).join('')}
+    <text x="${w / 2}" y="${h - 8}" class="axis" text-anchor="middle">probabilidad prevista</text>
+    <text x="14" y="${h / 2}" class="axis" transform="rotate(-90 14 ${h / 2})" text-anchor="middle">frecuencia observada</text>`;
+  return svgWrap(`${axes}${diag}<path d="${line}" fill="none" stroke="#f5a524" stroke-opacity=".5"/>${pts}`, w, h, 'calib');
+}
+
+
 
 async function loadCore() {
-  const files = ['teams', 'games', 'predictions', 'players', 'model', 'meta', 'sources', 'shots-league'];
+  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league'];
   const entries = await Promise.all(
     files.map(async (f) => {
       const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
@@ -186,8 +283,20 @@ async function loadPlayer(id) {
 
 // ------------------------------------------------------------------ views
 
+function liveCard(l) {
+  const fav = l.p >= 0.5 ? l.home : l.away;
+  return `<a class="card pred live" href="#/game/${esc(l.id)}">
+    <div class="when"><span class="dot"></span>EN VIVO · P${l.period ?? '—'}${l.ingested ? '' : ' · sin marcador'}</div>
+    <div class="scoreline">
+      <span>${logo(l.away.id, 16)} ${esc(l.away.abbr)} <b>${l.awayScore}</b></span>
+      <span><b>${l.homeScore}</b> ${esc(l.home.abbr)} ${logo(l.home.id, 16)}</span>
+    </div>
+    <div class="verdict">Previo: ${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</div>
+  </a>`;
+}
+
 function homeView() {
-  const preds = DB.predictions.slice(0, 12);
+  const preds = DB.predictions.slice(0, 16);
   const cards = preds
     .map((p) => {
       const fav = p.p >= 0.5 ? p.home : p.away;
@@ -215,11 +324,28 @@ function homeView() {
     )
     .join('');
 
+  const best = DB.teams[0];
+  const worst = DB.teams[DB.teams.length - 1];
+  const hero = `<div class="hero">
+    <div><span>Temporada</span><b>${esc(DB.meta.season)}</b></div>
+    <div><span>Partidos válidos</span><b>${DB.meta.regular_games}</b></div>
+    <div><span>Ritmo de liga</span><b>${n1(DB.meta.league.pace)}</b></div>
+    <div><span>ORtg de liga</span><b>${n1(DB.meta.league.ortg)}</b></div>
+    <div><span>Mejor Net</span><b>${esc(best?.abbr ?? '—')} ${n1(best?.net ?? 0)}</b></div>
+    <div><span>Peor Net</span><b>${esc(worst?.abbr ?? '—')} ${n1(worst?.net ?? 0)}</b></div>
+    <div><span>Brier (Elo)</span><b>${DB.model.elo_walk_forward.brier}</b></div>
+  </div>`;
+
   return `
+    ${hero}
+    ${DB.live.length
+      ? `<section><h2>En vivo <small>${DB.live.length}</small></h2><div class="grid">${DB.live.map(liveCard).join('')}</div></section>`
+      : ''}
     <section>
       <div class="notice">Predicciones del baseline v0 (Elo + eficiencia), con su error. Sin lesiones ni alineaciones: eso las hace menos fiables, no más.</div>
-      <h2>Próximos partidos <small>${DB.predictions.length} en 9 días</small></h2>
+      <h2>Próximos partidos <small>${DB.predictions.length} en el calendario</small></h2>
       <div class="grid">${cards || '<p class="hint">Sin partidos próximos.</p>'}</div>
+      <p class="hint">${link('#/games', 'Ver todos los partidos del calendario →')}</p>
     </section>
     <section>
       <h2>Ataque vs defensa</h2>
@@ -242,9 +368,14 @@ function teamsView() {
       (t) => `<tr>
       <td>${logo(t.id, 16)} ${link(`#/team/${t.id}`, t.abbr, 'strong')} ${esc(t.name)}</td>
       <td>${t.gp}</td><td>${t.w}-${t.l}</td>
-      <td class="${sign(t.net)}">${n1(t.net)}</td>
-      <td>${n1(t.ortg)}</td><td>${n1(t.drtg)}</td><td>${n1(t.pace)}</td>
-      <td>${n1(t.efg)}</td><td>${n1(t.tovPct)}</td><td>${n1(t.orbPct)}</td><td>${n1(t.ftr)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.net)}">${n1(t.net)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.ortg)}">${n1(t.ortg)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.drtg)}">${n1(t.drtg)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.pace)}">${n1(t.pace)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.efg)}">${n1(t.efg)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.tovPct)}">${n1(t.tovPct)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.orbPct)}">${n1(t.orbPct)}</td>
+      <td class="heat" style="background:${pctHeat(t.pct.ftr)}">${n1(t.ftr)}</td>
       <td>${t.last10.w}-${t.last10.l}</td>
       <td>${t.elo}</td>
     </tr>`,
@@ -252,7 +383,7 @@ function teamsView() {
     .join('');
   return `
     <h2>Los 30 equipos</h2>
-    <p class="hint">ORtg/DRtg por 100 posesiones estimadas del box. Elo es la fuerza ajustada por rival y margen.</p>
+    <p class="hint">ORtg/DRtg por 100 posesiones estimadas del box. El color es el percentil dentro de la liga (verde = mejor).</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Equipo</th><th>PJ</th><th>Récord</th><th>Net</th><th>ORtg</th><th>DRtg</th><th>Pace</th><th>eFG%</th><th>TOV%</th><th>ORB%</th><th>FTr</th><th>Últ. 10</th><th>Elo</th></tr></thead>
       <tbody>${rows}</tbody>
@@ -330,14 +461,22 @@ async function teamView(id) {
     </section>
     <section class="two">
       <div>
+        <h2>Perfil · percentil de liga</h2>
+        ${radar(t)}
+      </div>
+      <div>
         <h2>Four factors vs liga</h2>
         ${factorBars}
       </div>
-      <div>
-        <h2>Mapa de tiro</h2>
-        <p class="hint">Verde: por encima de la media de la liga en esa zona. Rojo: por debajo.</p>
-        ${courtChart(t.shots, DB.leagueShots)}
-      </div>
+    </section>
+    <section>
+      <h2>Posición en la liga (net rating)</h2>
+      ${netStrip(t)}
+    </section>
+    <section>
+      <h2>Mapa de tiro</h2>
+      <p class="hint">Verde: por encima de la media de la liga en esa zona. Rojo: por debajo.</p>
+      ${courtChart(t.shots, DB.leagueShots)}
     </section>
     <section>
       <h2>Últimos partidos</h2>
@@ -356,9 +495,10 @@ async function teamView(id) {
 }
 
 function gameView(id) {
-  const pred = DB.predictions.find((p) => p.id === id);
+  const pred = DB.predictions.find((p) => p.id === id) ?? DB.live.find((p) => p.id === id);
   const g = DB.games.find((x) => x.id === id);
   if (!g && !pred) return `<p class="hint">Partido no encontrado. ${link('#/', 'Volver')}</p>`;
+  const liveNow = DB.live.find((l) => l.id === id);
 
   if (pred) {
     const homeP = pred.p;
@@ -368,6 +508,11 @@ function gameView(id) {
     return `
       <p class="crumbs">${link('#/', '← Inicio')}</p>
       <h2>${esc(pred.away.name)} @ ${esc(pred.home.name)}</h2>
+      ${liveNow
+        ? `<div class="callout live-callout"><div class="verdict-big"><span class="dot"></span> EN VIVO · P${liveNow.period ?? '—'}</div>
+             <div class="scoreline big"><span>${esc(pred.away.abbr)} <b>${liveNow.awayScore}</b></span><span><b>${liveNow.homeScore}</b> ${esc(pred.home.abbr)}</span></div>
+             <p class="hint">Marcador ingerido a las ${esc(fmtTime(DB.meta.generated_at))}. La probabilidad de abajo es previa al partido.</p></div>`
+        : ''}
       <p class="hint">${esc(fmtTime(pred.date))} · sin lesiones ni alineaciones confirmadas</p>
       <div class="callout">
         <div class="verdict-big">${esc(fav.abbr)} gana por <b>${n1(Math.abs(pred.margin))}</b></div>
@@ -542,23 +687,122 @@ async function playerView(id) {
     </section>`;
 }
 
-function playersView() {
-  const rows = DB.players
+function gamesView() {
+  const groups = new Map();
+  for (const p of DB.predictions) {
+    const key = new Date(p.date).toLocaleDateString('es', { weekday: 'long', day: '2-digit', month: 'long' });
+    const arr = groups.get(key) ?? [];
+    arr.push(p);
+    groups.set(key, arr);
+  }
+  const blocks = [...groups]
+    .map(([day, list]) => {
+      const rows = list
+        .map((p) => {
+          const fav = p.p >= 0.5 ? p.home : p.away;
+          return `<tr>
+            <td>${esc(new Date(p.date).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }))}</td>
+            <td>${logo(p.away.id, 16)} ${link(`#/team/${p.away.id}`, p.away.abbr)} @ ${logo(p.home.id, 16)} ${link(`#/team/${p.home.id}`, p.home.abbr)}</td>
+            <td>${esc(fav.abbr)} ${pct(Math.max(p.p, 1 - p.p))}</td>
+            <td>−${n1(Math.abs(p.margin))}</td>
+            <td>${n1(p.total)}</td>
+            <td>${link(`#/game/${p.id}`, 'ver')}</td>
+          </tr>`;
+        })
+        .join('');
+      return `<h2>${esc(day)}</h2><div class="table-wrap"><table>
+        <thead><tr><th>Hora</th><th>Partido</th><th>Favorito</th><th>Margen</th><th>Total</th><th></th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+    })
+    .join('');
+  return `<h2>Calendario</h2><p class="hint">${DB.predictions.length} partidos por jugar. Predicción previa al salto.</p>${blocks}`;
+}
+
+let playerSort = { key: 'ppg', dir: 'desc' };
+let playerFilter = '';
+
+const PLAYER_COLS = [
+  { key: 'name', label: 'Jugador', text: true },
+  { key: 'team', label: 'Equipo', text: true },
+  { key: 'gp', label: 'PJ' },
+  { key: 'mpg', label: 'MPG' },
+  { key: 'ppg', label: 'PPG' },
+  { key: 'rpg', label: 'RPG' },
+  { key: 'apg', label: 'APG' },
+  { key: 'spg', label: 'SPG' },
+  { key: 'bpg', label: 'BPG' },
+  { key: 'ts', label: 'TS%' },
+  { key: 'tpPct', label: '3P%' },
+  { key: 'ftPct', label: 'TL%' },
+];
+
+function playerRowsHtml() {
+  const q = playerFilter.trim().toLowerCase();
+  const list = DB.players.filter(
+    (p) => !q || p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q),
+  );
+  const sorted = [...list].sort((a, b) => {
+    const va = a[playerSort.key];
+    const vb = b[playerSort.key];
+    if (typeof va === 'string' || typeof vb === 'string') {
+      const r = String(va).localeCompare(String(vb));
+      return playerSort.dir === 'asc' ? r : -r;
+    }
+    return playerSort.dir === 'asc' ? va - vb : vb - va;
+  });
+  return sorted
     .map(
       (p) => `<tr>
-      <td>${link(`#/team/${p.teamId}`, p.team)}</td><td>${link(`#/player/${p.id}`, p.name, 'strong')}</td><td>${p.gp}</td>
-      <td>${n1(p.mpg)}</td><td>${n1(p.ppg)}</td><td>${n1(p.rpg)}</td><td>${n1(p.apg)}</td>
-      <td>${n1(p.spg)}</td><td>${n1(p.bpg)}</td><td>${n1(p.ts)}</td><td>${n1(p.tpPct)}</td><td>${n1(p.ftPct)}</td>
+      <td>${link(`#/player/${p.id}`, p.name, 'strong')}</td>
+      <td>${logo(p.teamId, 14)} ${link(`#/team/${p.teamId}`, p.team)}</td>
+      <td>${p.gp}</td><td>${n1(p.mpg)}</td><td>${n1(p.ppg)}</td><td>${n1(p.rpg)}</td>
+      <td>${n1(p.apg)}</td><td>${n1(p.spg)}</td><td>${n1(p.bpg)}</td>
+      <td class="heat" style="background:${pctHeat(Math.min(100, (p.ts - 40) * 2.2))}">${n1(p.ts)}</td>
+      <td>${n1(p.tpPct)}</td><td>${n1(p.ftPct)}</td>
     </tr>`,
     )
     .join('');
+}
+
+function playersView() {
+  const ths = PLAYER_COLS.map(
+    (c) => `<th data-key="${c.key}">${c.label}${playerSort.key === c.key ? (playerSort.dir === 'desc' ? ' ↓' : ' ↑') : ''}</th>`,
+  ).join('');
   return `
-    <h2>Jugadores</h2>
-    <p class="hint">Mínimo 50 minutos. TS% = PTS / (2·(FGA + 0.44·FTA)).</p>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Equipo</th><th>Jugador</th><th>PJ</th><th>MPG</th><th>PPG</th><th>RPG</th><th>APG</th><th>SPG</th><th>BPG</th><th>TS%</th><th>3P%</th><th>TL%</th></tr></thead>
-      <tbody>${rows}</tbody>
+    <h2>Jugadores <small>${DB.players.length} con más de 50 minutos</small></h2>
+    <p class="hint">TS% = PTS / (2·(FGA + 0.44·FTA)). El color de TS% es relativo a la liga. Clic en una columna para ordenar.</p>
+    <input id="playerSearch" class="search" placeholder="Buscar jugador o equipo…" value="${esc(playerFilter)}" aria-label="Buscar jugador">
+    <div class="table-wrap"><table id="playersTable">
+      <thead><tr>${ths}</tr></thead>
+      <tbody id="playersBody">${playerRowsHtml()}</tbody>
     </table></div>`;
+}
+
+function bindPlayers() {
+  document.querySelectorAll('#playersTable th[data-key]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.key;
+      playerSort = { key, dir: playerSort.key === key && playerSort.dir === 'desc' ? 'asc' : 'desc' };
+      const tbody = $('#playersBody');
+      if (tbody) tbody.innerHTML = playerRowsHtml();
+      document.querySelectorAll('#playersTable th[data-key]').forEach((h) => {
+        h.textContent = PLAYER_COLS.find((c) => c.key === h.dataset.key)?.label ?? h.textContent;
+        if (h.dataset.key === playerSort.key) h.textContent += playerSort.dir === 'desc' ? ' ↓' : ' ↑';
+      });
+    });
+  });
+  const search = $('#playerSearch');
+  if (search) {
+    search.addEventListener('input', (e) => {
+      playerFilter = e.target.value;
+      const tbody = $('#playersBody');
+      if (tbody) tbody.innerHTML = playerRowsHtml();
+    });
+    if (playerFilter) {
+      search.focus();
+      search.setSelectionRange(search.value.length, search.value.length);
+    }
+  }
 }
 
 function modelView() {
@@ -575,6 +819,9 @@ function modelView() {
     <p class="hint">${esc(m.elo_walk_forward.note)}</p>
     <h2>Límites</h2>
     <ul>${m.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
+    <h2>Calibración del Elo (walk-forward)</h2>
+    <p class="hint">Cada punto es un tramo de probabilidad. Si el modelo dice 60 %, el resultado real debería rondar el 60 %. La diagonal es la perfección.</p>
+    ${calibrationChart(m.elo_walk_forward.calibration)}
     <h2>Qué significa el rango 80 %</h2>
     <p class="hint">Si el modelo dice −3,0 ± 12,2, el 80 % de los resultados reales cae entre −18,6 y +12,6. Un favorito claro sigue perdiendo 1 de cada 5 veces.</p>`;
 }
@@ -633,8 +880,9 @@ async function render() {
       $('#swap').addEventListener('click', () => {
         location.hash = `#/compare?a=${$('#selB').value}&b=${$('#selA').value}`;
       });
-    } else if (view === 'teams') app.innerHTML = teamsView();
-    else if (view === 'players') app.innerHTML = playersView();
+    } else if (view === 'games') app.innerHTML = gamesView();
+    else if (view === 'teams') app.innerHTML = teamsView();
+    else if (view === 'players') { app.innerHTML = playersView(); bindPlayers(); }
     else if (view === 'model') app.innerHTML = modelView();
     else if (view === 'data') app.innerHTML = dataView();
     else app.innerHTML = homeView();

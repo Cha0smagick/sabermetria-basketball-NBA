@@ -226,11 +226,20 @@ const eloA = my - eloB * mx;
 
 let brier = 0;
 let correct = 0;
+const bins = Array.from({ length: 10 }, () => ({ n: 0, sumP: 0, sumY: 0 }));
 for (const e of samples) {
   const p = 1 / (1 + Math.exp((-1.7 * (eloA + eloB * e.eloDiff)) / 12.2));
-  brier += (p - (e.margin > 0 ? 1 : 0)) ** 2;
-  if ((p > 0.5 ? 1 : 0) === (e.margin > 0 ? 1 : 0)) correct++;
+  const y = e.margin > 0 ? 1 : 0;
+  brier += (p - y) ** 2;
+  if ((p > 0.5 ? 1 : 0) === y) correct++;
+  const b = bins[Math.min(9, Math.floor(p * 10))]!;
+  b.n++;
+  b.sumP += p;
+  b.sumY += y;
 }
+const calibration = bins
+  .filter((b) => b.n > 0)
+  .map((b) => ({ p: +(b.sumP / b.n).toFixed(3), obs: +(b.sumY / b.n).toFixed(3), n: b.n }));
 
 // ---------------- equipos
 
@@ -390,33 +399,58 @@ const schedule = await sql<{ body: { leagueSchedule: { gameDates: Array<{ games:
 `;
 
 const sigma = 12.2;
-const upcoming = (schedule[0]?.body.leagueSchedule.gameDates ?? [])
-  .flatMap((d) => d.games)
-  .filter((g) => g.gameStatus === 1 && g.gameDateTimeUTC < new Date(Date.now() + 9 * 864e5).toISOString())
+const scheduleGames = (schedule[0]?.body.leagueSchedule.gameDates ?? []).flatMap((d) => d.games);
+const upcoming = scheduleGames
+  .filter((g) => g.gameStatus === 1)
   .sort((a, b) => a.gameDateTimeUTC.localeCompare(b.gameDateTimeUTC));
 
-const predictions = upcoming
+const liveGames = scheduleGames.filter((g) => g.gameStatus === 2);
+const liveIds = liveGames.map((g) => g.gameId);
+const liveScores = new Map<string, { home: number; away: number; period: number | null }>();
+if (liveIds.length) {
+  const rows = await sql<{ game_id: string; home_score: number; away_score: number; periods: number | null }[]>`
+    select game_id, home_score, away_score, periods from core.games where game_id = any(${liveIds})
+  `;
+  for (const r of rows) liveScores.set(r.game_id, { home: r.home_score, away: r.away_score, period: r.periods });
+}
+
+const predict = (g: SchedGame) => {
+  const home = byId.get(g.homeTeam.teamId);
+  const away = byId.get(g.awayTeam.teamId);
+  if (!home || !away || !home.gp || !away.gp) return null;
+  const eloDiff = home.elo + HOME - away.elo;
+  const eloMargin = eloA + eloB * eloDiff;
+  const pace = (home.pace + away.pace) / 2;
+  const effMargin = ((home.net - away.net) * pace) / 100;
+  const margin = 0.5 * eloMargin + 0.5 * effMargin;
+  const p = Math.min(0.97, Math.max(0.03, 1 / (1 + Math.exp((-1.7 * margin) / sigma))));
+  return {
+    id: g.gameId,
+    date: g.gameDateTimeUTC,
+    home: { id: home.id, abbr: home.abbr, name: home.name, net: home.net, ortg: home.ortg, drtg: home.drtg, elo: home.elo, pace: home.pace },
+    away: { id: away.id, abbr: away.abbr, name: away.name, net: away.net, ortg: away.ortg, drtg: away.drtg, elo: away.elo, pace: away.pace },
+    p: +p.toFixed(3),
+    margin: +margin.toFixed(1),
+    total: +((pace * (home.ortg + away.ortg)) / 100).toFixed(1),
+    sigma,
+    p10: +(margin - 1.2816 * sigma).toFixed(1),
+    p90: +(margin + 1.2816 * sigma).toFixed(1),
+  };
+};
+
+const predictions = upcoming.map(predict).filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+const live = liveGames
   .map((g) => {
-    const home = byId.get(g.homeTeam.teamId);
-    const away = byId.get(g.awayTeam.teamId);
-    if (!home || !away || !home.gp || !away.gp) return null;
-    const eloDiff = home.elo + HOME - away.elo;
-    const eloMargin = eloA + eloB * eloDiff;
-    const pace = (home.pace + away.pace) / 2;
-    const effMargin = ((home.net - away.net) * pace) / 100;
-    const margin = 0.5 * eloMargin + 0.5 * effMargin;
-    const p = Math.min(0.97, Math.max(0.03, 1 / (1 + Math.exp((-1.7 * margin) / sigma))));
+    const pred = predict(g);
+    if (!pred) return null;
+    const s = liveScores.get(g.gameId);
     return {
-      id: g.gameId,
-      date: g.gameDateTimeUTC,
-      home: { id: home.id, abbr: home.abbr, name: home.name, net: home.net, ortg: home.ortg, drtg: home.drtg, elo: home.elo, pace: home.pace },
-      away: { id: away.id, abbr: away.abbr, name: away.name, net: away.net, ortg: away.ortg, drtg: away.drtg, elo: away.elo, pace: away.pace },
-      p: +p.toFixed(3),
-      margin: +margin.toFixed(1),
-      total: +((pace * (home.ortg + away.ortg)) / 100).toFixed(1),
-      sigma,
-      p10: +(margin - 1.2816 * sigma).toFixed(1),
-      p90: +(margin + 1.2816 * sigma).toFixed(1),
+      ...pred,
+      homeScore: s?.home ?? 0,
+      awayScore: s?.away ?? 0,
+      period: s?.period ?? null,
+      ingested: Boolean(s),
     };
   })
   .filter((x): x is NonNullable<typeof x> => Boolean(x));
@@ -578,6 +612,11 @@ const meta = {
   checks_failed: health?.failed ?? 0,
   quarantine,
   metrics_version: '0.2.0-m1',
+  distribution: {
+    net: teams.map((t) => ({ id: t.id, abbr: t.abbr, net: t.net })),
+    ortg: teams.map((t) => ({ id: t.id, abbr: t.abbr, v: t.ortg })),
+    drtg: teams.map((t) => ({ id: t.id, abbr: t.abbr, v: t.drtg })),
+  },
   league: {
     pace: +leaguePace.toFixed(1),
     ortg: +(teams.reduce((s, t) => s + t.ortg, 0) / teams.length).toFixed(1),
@@ -598,6 +637,7 @@ const model = {
     brier: +(brier / n).toFixed(4),
     accuracy: +(correct / n).toFixed(4),
     note: 'Cada partido se predice antes de actualizar el Elo.',
+    calibration,
   },
   blend: { weight_elo: 0.5, weight_efficiency: 0.5, formula: 'margen = 0.5·Elo + 0.5·(Net·pace/100)' },
   sigma_margin: sigma,
@@ -637,6 +677,7 @@ await Promise.all([
   write('teams.json', teams.sort((a, b) => b.net - a.net)),
   write('games.json', gameRows),
   write('predictions.json', predictions),
+  write('live.json', live),
   write('players.json', playerRows.slice(0, 250)),
   write('zones.json', zoneTable),
   write('model.json', model),
