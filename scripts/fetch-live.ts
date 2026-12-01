@@ -86,9 +86,8 @@ try {
 // Sin cambios reales no se escribe: evita un commit cada 10 minutos.
 if (previous && JSON.stringify(previous.games) === JSON.stringify(games)) {
   console.log('live-live.json sin cambios');
-  process.exit(0);
+} else {
+  await writeFile(outPath, `${JSON.stringify(out)}\n`, 'utf8');
+  const running = games.filter((g) => g.state === 'in_progress').length;
+  console.log(`live-live.json: ${games.length} partidos · ${running} en curso · ${out.generated_at}`);
 }
-
-await writeFile(outPath, `${JSON.stringify(out)}\n`, 'utf8');
-const running = games.filter((g) => g.state === 'in_progress').length;
-console.log(`live-live.json: ${games.length} partidos · ${running} en curso · ${out.generated_at}`);
