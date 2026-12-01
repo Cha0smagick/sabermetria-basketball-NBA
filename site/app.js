@@ -15,7 +15,7 @@ const headshot = (id, width = 150) =>
   `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
 const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
-const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [] };
+const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ charts
@@ -248,7 +248,7 @@ function calibrationChart(cal) {
 
 
 async function loadCore() {
-  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league'];
+  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats'];
   const entries = await Promise.all(
     files.map(async (f) => {
       const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
@@ -303,6 +303,155 @@ function liveCard(l) {
       : `Previo: ${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}`}</div>
     <div class="rowline"><span>Previo al salto</span><span>${esc(fav.abbr)} ${pct(Math.max(l.p, 1 - l.p))}</span></div>
   </a>`;
+}
+
+function forestPlot(teams, { w = 700, h = 760 } = {}) {
+  const pad = { l: 54, r: 88, t: 24, b: 28 };
+  const lo = Math.min(...teams.map((t) => t.lo)) - 1;
+  const hi = Math.max(...teams.map((t) => t.hi)) + 1;
+  const X = (v) => pad.l + ((v - lo) / (hi - lo)) * (w - pad.l - pad.r);
+  const rowH = (h - pad.t - pad.b) / Math.max(1, teams.length);
+  const rows = teams
+    .map((t, i) => {
+      const y = pad.t + rowH * (i + 0.5);
+      const sig = t.lo > 0 || t.hi < 0;
+      return `<g>
+        <text x="${pad.l - 8}" y="${y + 4}" class="axis" text-anchor="end">${esc(t.abbr)}</text>
+        <line x1="${X(t.lo)}" x2="${X(t.hi)}" y1="${y}" y2="${y}" stroke="${sig ? '#f5a524' : '#4a5b70'}" stroke-width="2" stroke-opacity=".8"/>
+        <circle cx="${X(t.net)}" cy="${y}" r="4" fill="${sig ? '#f5a524' : '#8b98a9'}"><title>${esc(t.abbr)} · ${t.net} [${t.lo}, ${t.hi}]</title></circle>
+        <text x="${X(t.hi) + 8}" y="${y + 4}" class="axis">${t.net > 0 ? '+' : ''}${t.net}</text>
+      </g>`;
+    })
+    .join('');
+  return svgWrap(
+    `<line x1="${X(0)}" x2="${X(0)}" y1="${pad.t}" y2="${h - pad.b}" stroke="#3a4a5e" stroke-dasharray="4 4"/>
+     <text x="${X(0)}" y="14" class="axis" text-anchor="middle">media de liga</text>${rows}`,
+    w,
+    h,
+    'forest',
+  );
+}
+
+function qqPlot(qq, { w = 460, h = 320 } = {}) {
+  const pad = 44;
+  const xs = qq.map((p) => p.t);
+  const ys = qq.map((p) => p.s);
+  const xlo = Math.min(...xs), xhi = Math.max(...xs);
+  const ylo = Math.min(...ys), yhi = Math.max(...ys);
+  const X = (v) => pad + ((v - xlo) / (xhi - xlo)) * (w - pad - 16);
+  const Y = (v) => h - pad - ((v - ylo) / (yhi - ylo)) * (h - pad - 16);
+  const m = ys.reduce((s, y) => s + y, 0) / ys.length;
+  const sdv = Math.sqrt(ys.reduce((s, y) => s + (y - m) ** 2, 0) / (ys.length - 1));
+  const line = `<line x1="${X(xlo)}" y1="${Y(m + sdv * xlo)}" x2="${X(xhi)}" y2="${Y(m + sdv * xhi)}" stroke="#3a4a5e" stroke-dasharray="5 5"/>`;
+  const dots = qq
+    .map((p) => `<circle cx="${X(p.t)}" cy="${Y(p.s)}" r="2.4" fill="#f5a524" fill-opacity=".75"><title>teórico ${p.t} · real ${p.s}</title></circle>`)
+    .join('');
+  return svgWrap(
+    `<line x1="${pad}" y1="${h - pad}" x2="${w - 16}" y2="${h - pad}" stroke="#3a4a5e"/>
+     <line x1="${pad}" y1="16" x2="${pad}" y2="${h - pad}" stroke="#3a4a5e"/>
+     <text x="${w / 2}" y="${h - 8}" class="axis" text-anchor="middle">cuantil normal teórico</text>
+     <text x="14" y="${h / 2}" class="axis" transform="rotate(-90 14 ${h / 2})" text-anchor="middle">margen observado</text>
+     ${line}${dots}`,
+    w,
+    h,
+    'calib',
+  );
+}
+
+function regressionPlot(reg, { w = 460, h = 320 } = {}) {
+  const pad = 48;
+  const xs = reg.points.map((p) => p.x);
+  const ys = reg.points.map((p) => p.y);
+  const X = (v) => pad + ((v - Math.min(...xs) - 1) / (Math.max(...xs) - Math.min(...xs) + 2)) * (w - pad - 16);
+  const Y = (v) => h - pad - ((v - Math.min(...ys) - 2) / (Math.max(...ys) - Math.min(...ys) + 4)) * (h - pad - 16);
+  const dots = reg.points
+    .map((p) => `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3.2" fill="#4c8dff" fill-opacity=".8"><title>${esc(p.abbr)} · net ${n1(p.x)} · ${n1(p.y)}%</title></circle>`)
+    .join('');
+  const l = `<line x1="${X(Math.min(...xs))}" y1="${Y((reg.intercept + reg.slope * Math.min(...xs)) * 100)}" x2="${X(Math.max(...xs))}" y2="${Y((reg.intercept + reg.slope * Math.max(...xs)) * 100)}" stroke="#f5a524" stroke-width="2"/>`;
+  return svgWrap(
+    `<line x1="${pad}" y1="${h - pad}" x2="${w - 16}" y2="${h - pad}" stroke="#3a4a5e"/>
+     <line x1="${pad}" y1="16" x2="${pad}" y2="${h - pad}" stroke="#3a4a5e"/>
+     <text x="${w / 2}" y="${h - 8}" class="axis" text-anchor="middle">net rating</text>
+     <text x="14" y="${h / 2}" class="axis" transform="rotate(-90 14 ${h / 2})" text-anchor="middle">% victorias</text>
+     ${l}${dots}`,
+    w,
+    h,
+    'calib',
+  );
+}
+
+function scienceView() {
+  const s = DB.stats;
+  if (!s) return '<p class="hint">Sin datos estadísticos. Ejecuta npm run stats.</p>';
+  const sig = s.league.jb_p < 0.05;
+  return `
+    <h2>Inferencia, no solo descriptiva</h2>
+    <p class="hint">Cada cifra lleva su incertidumbre. Los intervalos son bootstrap (no asumen normalidad); la normalidad se testea, no se supone.</p>
+    <div class="hero">
+      <div><span>Partidos</span><b>${s.n_games}</b></div>
+      <div><span>Ventaja local</span><b>${s.home_advantage.mean > 0 ? '+' : ''}${n1(s.home_advantage.mean)}</b></div>
+      <div><span>IC 95 %</span><b>${n1(s.home_advantage.lo)} a ${n1(s.home_advantage.hi)}</b></div>
+      <div><span>p (t)</span><b>${s.home_advantage.p.toFixed(3)}</b></div>
+      <div><span>p (signos)</span><b>${s.home_advantage.sign_p.toFixed(3)}</b></div>
+      <div><span>R² win% ~ net</span><b>${s.regression.r2.toFixed(2)}</b></div>
+      <div><span>Brier</span><b>${s.model.brier.toFixed(3)}</b></div>
+    </div>
+
+    <h2>¿Es normal el margen?</h2>
+    <p class="hint">
+      Jarque-Bera = ${s.league.jb} · p ${s.league.jb_p < 0.001 ? '< 0,001' : `= ${s.league.jb_p}`} · asimetría ${s.league.skew} · curtosis ${s.league.kurtosis}.
+      ${sig
+        ? 'Se rechaza la normalidad al 5 %: por eso los intervalos son bootstrap y no t de Student.'
+        : 'No se rechaza la normalidad al 5 %, pero el bootstrap sigue siendo más robusto.'}
+    </p>
+    <section class="two">
+      <div>${qqPlot(s.league.qq)}</div>
+      <div>
+        <h2>Distribución del margen</h2>
+        ${(() => {
+          const bins = s.league.histogram;
+          const max = Math.max(...bins.map((b) => b.n), 1);
+          return `<div class="hist">${bins
+            .map((b) => `<div class="hist-col"><span style="height:${(b.n / max) * 100}%"></span><i>${b.n || ''}</i><label>${b.from}</label></div>`)
+            .join('')}</div>`;
+        })()}
+        <p class="hint">Histograma en tramos de 5 puntos. Una normal perfecta sería simétrica y con colas finas.</p>
+      </div>
+    </section>
+
+    <h2>Net rating con intervalo del 95 %</h2>
+    <p class="hint">Cada punto es la media por partido; la línea es su intervalo bootstrap. Naranja: el intervalo no cruza el cero.</p>
+    ${forestPlot(s.teams)}
+
+    <h2>¿El net explica las victorias?</h2>
+    <div class="two">
+      <div>${regressionPlot(s.regression)}</div>
+      <div>
+        <p class="hint">Pendiente ${s.regression.slope} (IC 95 % ${s.regression.slope_lo} a ${s.regression.slope_hi}). R² = ${s.regression.r2}.</p>
+        <p class="hint">Es una asociación, no una causalidad: el net y las victorias se calculan sobre los mismos partidos.</p>
+      </div>
+    </div>
+
+    <h2>El modelo, con su error</h2>
+    <div class="tiles">
+      <div><span>Brier</span><b>${s.model.brier.toFixed(3)}</b></div>
+      <div><span>IC 95 % (bloques)</span><b>${s.model.lo.toFixed(3)}–${s.model.hi.toFixed(3)}</b></div>
+      <div><span>p permutación</span><b>${s.model.perm_p === 0 ? '< 0,001' : s.model.perm_p}</b></div>
+      <div><span>n</span><b>${s.model.n}</b></div>
+    </div>
+    <p class="hint">El bootstrap es por bloques semanales: los partidos de una misma semana no son independientes. La p de permutación compara contra azar con las mismas probabilidades.</p>
+
+    <h2>Método</h2>
+    <ul class="method">
+      <li><b>Unidad:</b> ${esc(s.methods.unit)}.</li>
+      <li><b>Intervalos:</b> ${esc(s.methods.ci)}.</li>
+      <li><b>Normalidad:</b> ${esc(s.methods.normality)}.</li>
+      <li><b>Ventaja local:</b> ${esc(s.methods.home)}.</li>
+      <li><b>Regresión:</b> ${esc(s.methods.regression)}.</li>
+      <li><b>Modelo:</b> ${esc(s.methods.model)}.</li>
+      <li><b>Shrinkage:</b> ${esc(s.methods.shrinkage)} (k = ${s.methods.k_shrink}).</li>
+    </ul>
+    <p class="hint">Nada aquí promete 100 % de acierto. Un intervalo del 95 % falla 5 de cada 100 veces por construcción.</p>`;
 }
 
 function homeView() {
@@ -623,6 +772,15 @@ function compareView(params) {
       <div class="rowline"><span>Total esperado</span><span>${n1(total)}</span></div>
       <div class="rowline"><span>Rango 80 % del margen</span><span>${n1(margin - 1.2816 * model.sigma_margin)} a ${n1(margin + 1.2816 * model.sigma_margin)}</span></div>
     </div>
+    ${(() => {
+      const pr = DB.stats?.pairs?.[`${Math.min(a.id, b.id)}|${Math.max(a.id, b.id)}`];
+      if (!pr) return '';
+      return `<p class="hint">Diferencia de net: <b>${pr.d > 0 ? '+' : ''}${pr.d}</b> con error estándar ${pr.se.toFixed(2)} · p = ${pr.p.toFixed(3)}. ${
+        pr.p < 0.05
+          ? 'Significativa al 5 %.'
+          : 'No significativa al 5 %: con esta muestra no se puede afirmar que uno sea mejor que el otro.'
+      }</p>`;
+    })()}
     <section class="two">
       <div><h2>Estadística</h2>${barsCompare(a, b, rows)}</div>
       <div><h2>Distribución</h2>${normalCurve(margin, model.sigma_margin)}</div>
@@ -897,6 +1055,7 @@ async function render(skipScroll = false) {
     else if (view === 'teams') app.innerHTML = teamsView();
     else if (view === 'players') { app.innerHTML = playersView(); bindPlayers(); }
     else if (view === 'model') app.innerHTML = modelView();
+    else if (view === 'science') app.innerHTML = scienceView();
     else if (view === 'data') app.innerHTML = dataView();
     else app.innerHTML = homeView();
   } catch (err) {

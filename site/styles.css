@@ -137,6 +137,7 @@ td.heat { color: #f2f6fa; font-weight: 600; border-radius: 4px; }
 .chart.court { max-width: 520px; margin: 0 auto; }
 .chart.radar { max-width: 330px; margin: 0 auto; }
 .chart.calib { max-width: 520px; margin: 0 auto; }
+.chart.forest { max-width: 900px; margin: 0 auto; }
 
 .factor { margin-bottom: 14px; }
 .factor-bar { height: 8px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
@@ -177,6 +178,14 @@ footer { border-top: 1px solid var(--line); padding: 20px 24px 44px; color: var(
 footer p { margin: 4px 0; }
 
 code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+.hist { display: flex; align-items: flex-end; gap: 3px; height: 220px; padding: 8px 4px 20px; border-bottom: 1px solid var(--line); }
+.hist-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; position: relative; }
+.hist-col span { width: 100%; background: linear-gradient(180deg, var(--accent), #b97c14); border-radius: 3px 3px 0 0; min-height: 2px; }
+.hist-col i { position: absolute; top: -16px; font-size: 10px; color: var(--muted); font-style: normal; }
+.hist-col label { position: absolute; bottom: -18px; font-size: 10px; color: var(--muted); }
+.method { margin: 0 0 12px 18px; padding: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.method b { color: var(--text); }
 
 .logo { display: inline-block; vertical-align: -3px; margin-right: 3px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neg); margin-right: 6px; animation: pulse 1.6s infinite; }
