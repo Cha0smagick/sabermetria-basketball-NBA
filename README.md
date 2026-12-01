@@ -37,19 +37,36 @@ Abre `http://localhost:3109/docs` para Swagger UI.
 
 ## Web pública
 
-`site/` es estática y se publica en GitHub Pages con `.github/workflows/pages.yml`. Los datos viven en `site/data/*.json`:
+`site/` es estática y se publica en GitHub Pages con `.github/workflows/pages.yml`.
+
+**Páginas** (router por hash, sin framework):
+
+| Ruta | Contenido |
+|---|---|
+| `#/` | predicciones del día, dispersión ataque vs defensa, tabla |
+| `#/teams` | los 30 equipos con Net, ORtg/DRtg, four factors, Elo |
+| `#/team/:id` | gráfica de margen (15 partidos), four factors vs liga, mapa de tiro, calendario con enlaces, roster |
+| `#/compare?a=&b=` | selector de dos equipos, predicción, barras comparadas, distribución del margen, H2H |
+| `#/game/:id` | previa con probabilidad/margen/total, o box score si ya se jugó |
+| `#/players` | líderes con enlaces a su equipo |
+| `#/model` | Brier walk-forward, σ, fórmula y límites |
+| `#/data` | cobertura, checks, cuarentena y fuentes |
+
+Los datos viven en `site/data/`:
 
 | Archivo | Contenido |
 |---|---|
-| `meta.json` | temporada, cobertura, checks, versión de métricas |
-| `teams.json` | récord, ORtg/DRtg/Net, pace, four factors, Elo |
-| `players.json` | líderes: PPG/RPG/APG, TS%, 3P%, TL% |
-| `predictions.json` | próximos partidos: probabilidad, margen y total esperados |
-| `recent.json` | últimos resultados |
-| `model.json` | métricas walk-forward del Elo y límites del modelo |
-| `sources.json` | fuentes, licencia y estado |
+| `meta.json` | temporada, cobertura, checks, medias de liga |
+| `teams.json` | récord, ratings, four factors, Elo, percentiles |
+| `team-{id}.json` | últimos 15 partidos, rejilla de tiros, roster |
+| `games.json` | 295 partidos con box por equipo |
+| `predictions.json` | próximos partidos con p, margen, total, P10–P90 |
+| `players.json` | líderes |
+| `model.json`, `sources.json`, `shots-league.json` | modelo, fuentes, referencia de tiro |
 
-Flujo de actualización: `npm run refresh` en local (la IP residencial es la que puede hablar con NBA.com) y push. Pages solo sirve el snapshot; no ejecuta la ingesta. Esto es deliberado: un workflow que scrapea desde GitHub Actions se romperá el día que NBA.com bloquee el rango de IP del runner, y la web se quedará a oscuras.
+Gráficas en SVG propio (sin dependencias): línea de margen, dispersión, barras comparadas, mapa de tiro sobre media cancha y curva normal del margen con la zona de victoria sombreada.
+
+Flujo: `npm run refresh` en local (IP residencial) y push. Pages solo sirve el snapshot; no ejecuta la ingesta. Un workflow que scrapee desde GitHub Actions se romperá el día que NBA.com bloquee el rango del runner.
 
 **Sitio:** `https://cha0smagick.github.io/sabermetria-basketball-NBA/`
 

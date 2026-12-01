@@ -3,67 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sabermetría NBA — datos y predicciones</title>
-<meta name="description" content="Sabermetría NBA con datos abiertos: ratings, four factors, líderes y predicciones de partido con su error.">
+<title>Sabermetría NBA — datos, gráficas y predicciones</title>
+<meta name="description" content="Sabermetría NBA: ratings, four factors, mapas de tiro, comparador de equipos y predicciones con su error.">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏀</text></svg>">
 </head>
 <body>
 <header class="top">
-  <div class="brand">
+  <a class="brand" href="#/">
     <span class="ball">●</span>
-    <div>
-      <h1>Sabermetría NBA</h1>
-      <p class="sub">Estadística exacta sobre datos abiertos. Cada número declara su fuente.</p>
-    </div>
-  </div>
+    <span>
+      <strong>Sabermetría NBA</strong>
+      <small>Estadística exacta sobre datos abiertos. Cada número declara su fuente.</small>
+    </span>
+  </a>
   <div class="badges">
     <span class="badge" id="seasonBadge">temporada —</span>
     <span class="badge" id="updatedBadge">actualizado —</span>
   </div>
 </header>
 
-<nav class="tabs" id="tabs">
-  <button data-tab="today" class="active">Hoy</button>
-  <button data-tab="teams">Equipos</button>
-  <button data-tab="players">Jugadores</button>
-  <button data-tab="model">Modelo</button>
-  <button data-tab="data">Datos</button>
+<nav class="tabs">
+  <a href="#/" data-nav="home">Inicio</a>
+  <a href="#/teams" data-nav="teams">Equipos</a>
+  <a href="#/compare" data-nav="compare">Comparar</a>
+  <a href="#/players" data-nav="players">Jugadores</a>
+  <a href="#/model" data-nav="model">Modelo</a>
+  <a href="#/data" data-nav="data">Datos</a>
 </nav>
 
-<main>
-  <section id="tab-today" class="tab active">
-    <div class="notice" id="todayNotice"></div>
-    <h2>Próximos partidos</h2>
-    <div id="predictions" class="grid"></div>
-    <h2>Resultados recientes</h2>
-    <div id="recent" class="grid compact"></div>
-  </section>
-
-  <section id="tab-teams" class="tab">
-    <h2>Ratings de equipo</h2>
-    <p class="hint">ORtg/DRtg por 100 posesiones (estimadas del box). Haz clic en una columna para ordenar.</p>
-    <div class="table-wrap"><table id="teamsTable"></table></div>
-  </section>
-
-  <section id="tab-players" class="tab">
-    <h2>Líderes por puntos totales</h2>
-    <p class="hint">Mínimo 50 minutos. TS% = puntos / (2·(FGA + 0.44·FTA)).</p>
-    <div class="table-wrap"><table id="playersTable"></table></div>
-  </section>
-
-  <section id="tab-model" class="tab">
-    <h2>Modelo</h2>
-    <div id="modelBox" class="panel"></div>
-  </section>
-
-  <section id="tab-data" class="tab">
-    <h2>Salud de datos</h2>
-    <div id="metaBox" class="panel"></div>
-    <h2>Fuentes</h2>
-    <div class="table-wrap"><table id="sourcesTable"></table></div>
-  </section>
-</main>
+<main id="app"><p class="hint">Cargando…</p></main>
 
 <footer>
   <p>Datos: NBA.com (ToS, uso personal/investigación). Código: MIT.</p>
