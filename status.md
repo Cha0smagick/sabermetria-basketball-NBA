@@ -9,6 +9,7 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-01 | M1 — Ingesta temporada | **cerrada** | 365 partidos (295 regular + 70 preseason), 217.219 eventos; 2 partidos en cuarentena |
 | 2026-12-01 | Web pública | **en vivo** | https://cha0smagick.github.io/sabermetria-basketball-NBA/ — 30 equipos, 400 jugadores, 40 predicciones |
 | 2026-12-01 | Dashboard v2 | **en vivo** | Router, fichas de equipo, comparador, mapas de tiro, gráficas SVG. 51.128 tiros con coordenadas normalizadas |
+| 2026-12-01 | Datos v3 | **en vivo** | xPPS por zona, fichas de 250 jugadores, logos y fotos, 5.249 bios desde GitHub, descanso por equipo |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |
@@ -17,6 +18,17 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | — | M6 — API completa | pendiente | 11 rutas de las ~30 del contrato |
 | — | M7 — Dashboard | pendiente | |
 | — | M8 — Operación | pendiente | |
+
+## Datos v3 (2026-12-01)
+
+- **xPPS / calidad de tiro**: tasas de liga por zona (aro, pintura, media, esquina3, frontal) sobre 51.128 tiros. Por jugador y equipo: PPS real, xPPS esperado y diferencia por 100 tiros.
+- **Fichas de jugador**: 250 páginas con foto oficial, zonas, mapa de tiro propio, últimos 10 partidos y carrera.
+- **Logos y fotos**: `cdn.nba.com/logos/nba/{id}/global/L/logo.svg` y `cdn.nba.com/headshots/nba/latest/260x190/{id}.png`, ambos verificados 200.
+- **Bios desde GitHub**: `swar/nba_api` (MIT) publica respuestas capturadas de stats.nba.com. `commonallplayers.json` (2,4 MB) ingestado: **5.249 jugadores**, 4.577 nuevos, con año de debut y estado activo.
+- **Contexto de calendario**: próximo rival y días de descanso por equipo.
+- **Catálogo de fuentes**: 10 entradas. Verificados para el siguiente salto histórico: `shufinskiy/nba_data` (Apache-2.0, 11 MB por temporada comprimida), `wyattowalsh/nbadb` (MIT), `llimllib/nba_data`.
+
+Pendiente declarado: el histórico 1997-2025 sigue sin ingerir. El índice y los tamaños están verificados; falta el normalizador del CSV de `shufinskiy` (columnas distintas al JSON del CDN) y una tabla de box histórico.
 
 ## Dashboard v2 (2026-12-01)
 
