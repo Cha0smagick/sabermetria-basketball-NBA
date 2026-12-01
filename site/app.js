@@ -122,7 +122,7 @@ function renderMeta() {
     ['Temporada', m.season],
     ['Partidos en BD', m.games_in_db],
     ['Partidos regular', `${m.regular_games} / ${m.documented_games}`],
-    ['Cobertura', `${(m.coverage * 100).toFixed(1)}%`],
+    ['Temporada jugada', `${(m.coverage * 100).toFixed(1)}%`],
     ['Docs crudos', m.source_docs],
     ['Checks (última pasada)', `${m.checks_latest_run - m.checks_failed}/${m.checks_latest_run}`],
   ];

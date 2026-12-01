@@ -6,7 +6,8 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 |---|---|---|---|
 | 2026-11-30 | M0 — Planeación | **cerrada** | 10 documentos; 6 fuentes verificadas; patrón de casa adoptado |
 | 2026-12-01 | M0 — Andamio | **cerrada** | `npm run db:migrate` → 1 migración + seed: 30 equipos, 81 temporadas, 6 fuentes |
-| 2026-12-01 | M1 — Ingesta (parcial) | **en curso** | 3 partidos reales con box + PBP: 1.640 eventos, 6 docs crudos; 18/18 checks |
+| 2026-12-01 | M1 — Ingesta temporada | **cerrada** | 365 partidos (295 regular + 70 preseason), 217.219 eventos; 2 partidos en cuarentena |
+| 2026-12-01 | Web pública | **en vivo** | https://cha0smagick.github.io/sabermetria-basketball-NBA/ — 30 equipos, 400 jugadores, 40 predicciones |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |
@@ -15,6 +16,37 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | — | M6 — API completa | pendiente | 11 rutas de las ~30 del contrato |
 | — | M7 — Dashboard | pendiente | |
 | — | M8 — Operación | pendiente | |
+
+## Evidencia de M1 (2026-12-01)
+
+```
+$ npm run backfill
+calendario: 1296 partidos · 363 finalizados · 360 por ingerir
+...
+total: 365 partidos · 217219 eventos · 1 fallo (equipo no NBA en pretemporada; ahora se omiten)
+
+$ npm run validate
+2188/2190 checks OK en esta pasada · 2 fallos:
+  0012600050  score_from_pbp   el PBP termina 122-131 y el box dice 119-131
+  0022600101  score_from_pbp   el PBP se corta en el 33-34
+
+$ npm run site
+site/data: 30 equipos · 400 jugadores · 40 predicciones · 24 partidos recientes
+Elo walk-forward: Brier 0.2210 · acierto 64,4% · n=295
+
+$ npm run typecheck && npm test
+0 errores · 8/8 tests
+```
+
+Publicado: `https://cha0smagick.github.io/sabermetria-basketball-NBA/`
+Workflow `Publicar web` → success (run 46551591308).
+
+## Modelo publicado (v0)
+
+- **Elo** K=20, ventaja de cancha 100, multiplicador por margen. Brier **0.2210**, acierto **64,4 %** en 295 partidos, prediciendo antes de actualizar.
+- **Predicción de partido**: `0,5·Elo + 0,5·eficiencia`; probabilidad = logística del margen con σ=12,2.
+- **Total**: `pace_liga · (ORtg_local + ORtg_visitante)/100`.
+- **Sin calibrar todavía.** El blend no tiene backtest propio; solo el Elo lo tiene. Está escrito en la web.
 
 ## Evidencia de M0 (ejecutada, no declarada)
 
