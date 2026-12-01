@@ -50,24 +50,50 @@ try {
   /* sin snapshot previo */
 }
 
-const games = body.scoreboard.games
-  .filter((g) => g.gameStatus >= 1)
-  .map((g) => {
-    const clock = clockSeconds(g.gameClock);
-    const margin = pregame.get(g.gameId) ?? 0;
-    const live = g.gameStatus === 2;
-    return {
-      id: g.gameId,
-      state: g.gameStatus === 3 ? 'final' : live ? 'in_progress' : 'scheduled',
-      period: g.period,
-      clock: g.gameClock,
-      clockSeconds: clock,
-      homeScore: g.homeTeam.score,
-      awayScore: g.awayTeam.score,
-      marginPregame: margin,
-      pLive: live ? inGameP(margin, g.homeTeam.score, g.awayTeam.score, g.period, clock) : null,
-    };
+const games = [];
+for (const g of body.scoreboard.games) {
+  // El scoreboard llega cacheado varios minutos en algunos edge; el boxscore va al día.
+  let status = g.gameStatus;
+  let period = g.period;
+  let clockRaw = g.gameClock;
+  let homeScore = g.homeTeam.score;
+  let awayScore = g.awayTeam.score;
+  try {
+    const boxRes = await fetch(`https://cdn.nba.com/static/json/liveData/boxscore/boxscore_${g.gameId}.json`, {
+      headers: { 'user-agent': UA, accept: 'application/json', referer: 'https://www.nba.com/' },
+    });
+    if (boxRes.ok) {
+      const box = (await boxRes.json()) as {
+        game?: { gameStatus?: number; period?: number; gameClock?: string; homeTeam?: { score?: number }; awayTeam?: { score?: number } };
+      };
+      const bg = box.game;
+      if (bg) {
+        status = bg.gameStatus ?? status;
+        period = bg.period ?? period;
+        clockRaw = bg.gameClock ?? clockRaw;
+        homeScore = bg.homeTeam?.score ?? homeScore;
+        awayScore = bg.awayTeam?.score ?? awayScore;
+      }
+    }
+  } catch {
+    /* si falla el boxscore, se usa el scoreboard */
+  }
+
+  const clock = clockSeconds(clockRaw);
+  const margin = pregame.get(g.gameId) ?? 0;
+  const live = status === 2;
+  games.push({
+    id: g.gameId,
+    state: status === 3 ? 'final' : live ? 'in_progress' : 'scheduled',
+    period,
+    clock: clockRaw,
+    clockSeconds: clock,
+    homeScore,
+    awayScore,
+    marginPregame: margin,
+    pLive: live ? inGameP(margin, homeScore, awayScore, period, clock) : null,
   });
+}
 
 const out = {
   generated_at: new Date().toISOString(),
