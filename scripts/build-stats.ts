@@ -280,7 +280,7 @@ const permP = (() => {
 
 // ---------------- pares: diferencia de net con error estándar
 
-const pairs: Record<string, { d: number; se: number; p: number }> = {};
+const pairs: Record<string, { d: number; se: number; p: number; q?: number }> = {};
 for (const a of teamStats) {
   for (const b of teamStats) {
     if (a.id >= b.id) continue;
@@ -289,6 +289,18 @@ for (const a of teamStats) {
     const p = 2 * (1 - normalCdf(Math.abs(d / se)));
     pairs[`${a.id}|${b.id}`] = { d: +d.toFixed(2), se: +se.toFixed(3), p: +p.toFixed(4) };
   }
+}
+
+// Benjamini-Hochberg sobre los 435 contrastes por pares: con 435 tests al 5 %
+// se esperan ~22 falsos positivos. Sin corregir, "significativo" no significa nada.
+const ordered = Object.entries(pairs).sort((a, b) => a[1].p - b[1].p);
+const mTests = ordered.length;
+let prevQ = 1;
+for (let i = mTests - 1; i >= 0; i--) {
+  const [, pair] = ordered[i]!;
+  const q = Math.min(prevQ, (pair.p * mTests) / (i + 1));
+  pair.q = +q.toFixed(4);
+  prevQ = q;
 }
 
 const out = {

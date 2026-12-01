@@ -450,6 +450,7 @@ function scienceView() {
       <li><b>Regresión:</b> ${esc(s.methods.regression)}.</li>
       <li><b>Modelo:</b> ${esc(s.methods.model)}.</li>
       <li><b>Shrinkage:</b> ${esc(s.methods.shrinkage)} (k = ${s.methods.k_shrink}).</li>
+      <li><b>Comparaciones múltiples:</b> 435 pares de equipos corregidos con Benjamini-Hochberg (FDR 5 %). Sin esa corrección se esperarían ~22 falsos positivos.</li>
     </ul>
     <p class="hint">Nada aquí promete 100 % de acierto. Un intervalo del 95 % falla 5 de cada 100 veces por construcción.</p>`;
 }
@@ -775,10 +776,10 @@ function compareView(params) {
     ${(() => {
       const pr = DB.stats?.pairs?.[`${Math.min(a.id, b.id)}|${Math.max(a.id, b.id)}`];
       if (!pr) return '';
-      return `<p class="hint">Diferencia de net: <b>${pr.d > 0 ? '+' : ''}${pr.d}</b> con error estándar ${pr.se.toFixed(2)} · p = ${pr.p.toFixed(3)}. ${
-        pr.p < 0.05
-          ? 'Significativa al 5 %.'
-          : 'No significativa al 5 %: con esta muestra no se puede afirmar que uno sea mejor que el otro.'
+      return `<p class="hint">Diferencia de net: <b>${pr.d > 0 ? '+' : ''}${pr.d}</b> con error estándar ${pr.se.toFixed(2)} · p = ${pr.p.toFixed(3)} · q (FDR, 435 contrastes) = ${pr.q?.toFixed(3) ?? '—'}. ${
+        (pr.q ?? 1) < 0.05
+          ? 'Significativa tras corregir por comparaciones múltiples.'
+          : 'No significativa tras corregir por comparaciones múltiples: con esta muestra no se puede afirmar que uno sea mejor.'
       }</p>`;
     })()}
     <section class="two">
