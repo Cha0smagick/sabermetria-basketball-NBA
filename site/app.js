@@ -455,8 +455,15 @@ function scienceView() {
     <p class="hint">Nada aquí promete 100 % de acierto. Un intervalo del 95 % falla 5 de cada 100 veces por construcción.</p>`;
 }
 
+const liveIds = () => new Set(DB.live.map((l) => l.id));
+const upcomingNow = () => {
+  const cutoff = Date.now() - 3 * 3600e3;
+  const live = liveIds();
+  return DB.predictions.filter((p) => new Date(p.date).getTime() > cutoff && !live.has(p.id));
+};
+
 function homeView() {
-  const preds = DB.predictions.slice(0, 16);
+  const preds = upcomingNow().slice(0, 16);
   const cards = preds
     .map((p) => {
       const fav = p.p >= 0.5 ? p.home : p.away;
@@ -503,7 +510,7 @@ function homeView() {
       : ''}
     <section>
       <div class="notice">Predicciones del baseline v0 (Elo + eficiencia), con su error. Sin lesiones ni alineaciones: eso las hace menos fiables, no más.</div>
-      <h2>Próximos partidos <small>${DB.predictions.length} en el calendario</small></h2>
+      <h2>Próximos partidos <small>${upcomingNow().length} en el calendario</small></h2>
       <div class="grid">${cards || '<p class="hint">Sin partidos próximos.</p>'}</div>
       <p class="hint">${link('#/games', 'Ver todos los partidos del calendario →')}</p>
     </section>
@@ -861,7 +868,7 @@ async function playerView(id) {
 
 function gamesView() {
   const groups = new Map();
-  for (const p of DB.predictions) {
+  for (const p of upcomingNow()) {
     const key = new Date(p.date).toLocaleDateString('es', { weekday: 'long', day: '2-digit', month: 'long' });
     const arr = groups.get(key) ?? [];
     arr.push(p);
@@ -887,7 +894,7 @@ function gamesView() {
         <tbody>${rows}</tbody></table></div>`;
     })
     .join('');
-  return `<h2>Calendario</h2><p class="hint">${DB.predictions.length} partidos por jugar. Predicción previa al salto.</p>${blocks}`;
+  return `<h2>Calendario</h2><p class="hint">${upcomingNow().length} partidos por jugar. Predicción previa al salto.</p>${blocks}`;
 }
 
 let playerSort = { key: 'ppg', dir: 'desc' };
@@ -1068,10 +1075,50 @@ window.addEventListener('hashchange', render);
 
 let liveTimer = null;
 
-// Vacío = snapshot de GitHub Actions (~10 min). Con un proxy CORS propio (workers/live-proxy.js)
-// se consulta el CDN de la NBA cada 15 s.
-const LIVE_PROXY = '';
+// Proxy CORS propio (Cloudflare Worker, workers/live-proxy.js): 15 s.
+// Si está vacío, se usa el snapshot de GitHub Actions (~10 min).
+const LIVE_PROXY = 'https://sabermetria-live.magiacaoticapractica.workers.dev';
 const LIVE_POLL_MS = LIVE_PROXY ? 15000 : 60000;
+
+const ABBR_ALIAS = { WSH: 'WAS', SA: 'SAS', NY: 'NYK', GS: 'GSW', NO: 'NOP', UTAH: 'UTA', BRO: 'BKN', PHO: 'PHX' };
+const normAbbr = (a) => ABBR_ALIAS[a] ?? a;
+const gameKey = (x) => `${x.away.abbr}@${x.home.abbr}`;
+
+function clockToPt(clock) {
+  const m = /^(\d+):(\d+)$/.exec(clock ?? '');
+  if (!m) return '';
+  return `PT${Number(m[1])}M${Number(m[2])}.00S`;
+}
+
+async function fetchProxyLive() {
+  const res = await fetch(`${LIVE_PROXY}/?t=${Date.now()}`, { cache: 'no-store' });
+  if (!res.ok) throw new Error(`proxy ${res.status}`);
+  const body = await res.json();
+  const known = new Map([...DB.live, ...DB.predictions].map((x) => [gameKey(x), x]));
+  const games = (body.games ?? []).map((g) => {
+    const [away, home] = String(g.k ?? '').split('@').map(normAbbr);
+    const key = `${away}@${home}`;
+    const local = known.get(key);
+    const secs = (() => {
+      const m = /^(\d+):(\d+)$/.exec(g.c ?? '');
+      return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+    })();
+    const live = g.s === 'live';
+    return {
+      id: local?.id ?? key,
+      key,
+      state: g.s === 'live' ? 'in_progress' : g.s === 'final' ? 'final' : 'scheduled',
+      period: g.p,
+      clock: clockToPt(g.c),
+      clockSeconds: secs,
+      homeScore: g.h,
+      awayScore: g.a,
+      marginPregame: local?.margin ?? 0,
+      pLive: live ? inGameProb(local?.margin ?? 0, g.h, g.a, g.p, secs) : null,
+    };
+  });
+  return { generated_at: body.generated_at ?? new Date().toISOString(), games };
+}
 
 function inGameProb(pregameMargin, home, away, period, clock) {
   const periodLen = period <= 4 ? 720 : 300;

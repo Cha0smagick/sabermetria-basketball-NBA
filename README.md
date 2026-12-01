@@ -76,7 +76,9 @@ Flujo: `npm run refresh` en local (IP residencial) y push. Pages solo sirve el s
 | Nivel | Cómo | Frescura |
 |---|---|---|
 | Base (activo) | `.github/workflows/live.yml` corre cada 10 min, escribe `site/data/live-live.json` y Pages lo publica. El dashboard lo consulta cada 60 s | ~10 min |
-| Completo | Proxy CORS gratuito en Cloudflare Workers (`workers/live-proxy.js`). Copia la URL en `LIVE_PROXY` dentro de `site/app.js` | ~15 s |
+| **Directo (activo)** | Worker `sabermetria-live.magiacaoticapractica.workers.dev` (`workers/live-proxy.js`): lee ESPN desde el edge de Cloudflare y sirve JSON con CORS. El dashboard lo consulta cada 15 s | ~15 s |
+
+El CDN de la NBA responde 403 a las IPs de Cloudflare (Akamai), así que el Worker usa ESPN y normaliza el marcador. El dashboard casa por abreviaturas (`WSH→WAS`, `SA→SAS`, `NY→NYK`).
 
 El dashboard calcula la probabilidad **en vivo** a partir del marcador, el reloj y el margen previo. Es una aproximación declarada, no un modelo de estado entrenado.
 

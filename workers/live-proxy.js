@@ -1,47 +1,59 @@
-// Proxy CORS para el CDN de la NBA. Despliega gratis en Cloudflare Workers.
-// El CDN solo permite el origen https://www.nba.com; desde GitHub Pages el navegador no puede leerlo.
+// Proxy CORS para el marcador NBA, desplegado gratis en Cloudflare Workers.
 //
-// Despliegue:
-//   1. https://dash.cloudflare.com → Workers & Pages → Create → Worker
-//   2. Pega este archivo, Deploy
-//   3. Copia la URL (https://<nombre>.<subdominio>.workers.dev)
-//   4. En site/app.js pon: const LIVE_PROXY = 'https://<nombre>.<subdominio>.workers.dev';
+// Por qué ESPN y no cdn.nba.com: el CDN de la NBA devuelve 403 (Akamai) a las IPs
+// de Cloudflare y a casi cualquier datacenter. ESPN sí responde desde el edge.
+// El Worker normaliza la respuesta a un formato mínimo y añade CORS para que el
+// dashboard (GitHub Pages) pueda leerla desde el navegador cada 15 s.
 //
-// Sin claves, sin base de datos, sin estado. Solo reenvía y añade la cabecera CORS.
+// Endpoint: GET /  → { generated_at, games: [{ k, s, p, c, h, a }] }
+//   k = "AWY@HOM" (abreviaturas ESPN; el cliente normaliza WSH→WAS, SA→SAS, NY→NYK…)
+//   s = live | final | pre · p = periodo · c = reloj "M:SS" · h/a = puntos local/visitante
 
-const UPSTREAM = {
-  scoreboard: 'https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json',
-  schedule: 'https://cdn.nba.com/static/json/staticData/scheduleLeagueV2_1.json',
-};
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
 
 export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    const key = url.searchParams.get('path') ?? 'scoreboard';
-    const box = url.searchParams.get('box');
-    const target = box
-      ? `https://cdn.nba.com/static/json/liveData/boxscore/boxscore_${box}.json`
-      : UPSTREAM[key];
-
-    if (!target) return new Response('not found', { status: 404 });
-
-    const upstream = await fetch(target, {
+  async fetch() {
+    const upstream = await fetch(ESPN, {
       headers: {
         'user-agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
         accept: 'application/json',
-        referer: 'https://www.nba.com/',
       },
-      cf: { cacheTtl: 10, cacheEverything: true },
+    });
+    const text = await upstream.text();
+    let body = {};
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* respuesta no JSON */
+    }
+
+    const games = (body.events ?? []).map((event) => {
+      const comp = event.competitions?.[0];
+      const teams = comp?.competitors ?? [];
+      const home = teams.find((t) => t.homeAway === 'home') ?? {};
+      const away = teams.find((t) => t.homeAway === 'away') ?? {};
+      const state = comp?.status?.type?.state;
+      return {
+        k: `${away.team?.abbreviation ?? ''}@${home.team?.abbreviation ?? ''}`,
+        s: state === 'in' ? 'live' : state === 'post' ? 'final' : 'pre',
+        p: comp?.status?.period ?? 0,
+        c: comp?.status?.displayClock ?? '0:00',
+        h: Number(home.score ?? 0),
+        a: Number(away.score ?? 0),
+      };
     });
 
-    return new Response(await upstream.text(), {
-      status: upstream.status,
-      headers: {
-        'content-type': 'application/json; charset=utf-8',
-        'access-control-allow-origin': '*',
-        'cache-control': 'public, max-age=10',
+    return new Response(
+      JSON.stringify({ generated_at: new Date().toISOString(), source: 'espn', games }),
+      {
+        status: upstream.status === 200 ? 200 : 502,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'access-control-allow-origin': '*',
+          'cache-control': 'public, max-age=10',
+        },
       },
-    });
+    );
   },
 };
