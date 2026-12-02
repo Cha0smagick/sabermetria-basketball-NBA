@@ -15,7 +15,7 @@ const headshot = (id, width = 150) =>
   `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
 const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
-const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null };
+const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null, odds: null };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ charts
@@ -248,7 +248,7 @@ function calibrationChart(cal) {
 
 
 async function loadCore() {
-  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats'];
+  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats', 'odds'];
   const entries = await Promise.all(
     files.map(async (f) => {
       const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
@@ -463,18 +463,45 @@ const upcomingNow = () => {
   return DB.predictions.filter((p) => new Date(p.date).getTime() > cutoff && !live.has(p.id));
 };
 
+const oddsByGame = () => new Map((DB.odds?.games ?? []).filter((g) => g.gameId).map((g) => [g.gameId, g]));
+const oddsByPair = (a, b) =>
+  (DB.odds?.games ?? []).find(
+    (g) =>
+      (g.homeAbbr === a.abbr && g.awayAbbr === b.abbr) ||
+      (g.homeAbbr === b.abbr && g.awayAbbr === a.abbr),
+  );
+
+function marketBlock(o, modelP, modelMargin, modelTotal) {
+  if (!o) return '';
+  const edge = o.impliedHome != null ? (modelP - o.impliedHome) * 100 : null;
+  return `
+    <div class="market">
+      <div class="rowline"><span>Betplay (local / visitante)</span><span>${o.mlHome?.toFixed(2) ?? '—'} · ${o.mlAway?.toFixed(2) ?? '—'}</span></div>
+      ${o.impliedHome != null ? `<div class="rowline"><span>Mercado, sin margen</span><span>${pct(o.impliedHome, 1)} local</span></div>` : ''}
+      ${edge != null ? `<div class="rowline"><span>Modelo − mercado</span><span class="${sign(edge)}">${edge > 0 ? '+' : ''}${edge.toFixed(1)} pp</span></div>` : ''}
+      ${o.spreadHome != null ? `<div class="rowline"><span>Hándicap</span><span>${o.spreadHome > 0 ? '+' : ''}${o.spreadHome} · modelo ${modelMargin > 0 ? '+' : ''}${n1(modelMargin)}</span></div>` : ''}
+      ${o.total != null ? `<div class="rowline"><span>Total</span><span>${o.total} · modelo ${n1(modelTotal)}</span></div>` : ''}
+      ${edge != null && Math.abs(edge) >= 8
+        ? `<p class="hint caution">Discrepancia de ${Math.abs(edge).toFixed(0)} pp con el mercado: normalmente significa que al modelo le falta información (lesiones, descanso, alineación), no que haya dinero gratis.</p>`
+        : ''}
+    </div>`;
+}
+
 function homeView() {
   const preds = upcomingNow().slice(0, 16);
+  const oddsMap = oddsByGame();
   const cards = preds
     .map((p) => {
       const fav = p.p >= 0.5 ? p.home : p.away;
       const prob = Math.max(p.p, 1 - p.p);
+      const o = oddsMap.get(p.id);
       return `<a class="card pred" href="#/game/${esc(p.id)}">
         <div class="when">${esc(fmtTime(p.date))}</div>
         <div class="matchup"><span>${logo(p.away.id, 16)} ${esc(p.away.abbr)} @ ${logo(p.home.id, 16)} ${esc(p.home.abbr)}</span><span class="prob">${pct(prob)}</span></div>
         <div class="verdict">${esc(fav.abbr)} gana por <b>${n1(Math.abs(p.margin))}</b></div>
         <div class="rowline"><span>Total</span><span>${n1(p.total)}</span></div>
         <div class="rowline"><span>Rango 80 %</span><span>${n1(Math.min(p.p10, p.p90))} a ${n1(Math.max(p.p10, p.p90))}</span></div>
+        ${o ? marketBlock(o, p.p, p.margin, p.total) : ''}
       </a>`;
     })
     .join('');
@@ -692,6 +719,7 @@ function gameView(id) {
         <div class="rowline"><span>Total esperado</span><span>${n1(pred.total)}</span></div>
         <div class="rowline"><span>Margen 80 % (local)</span><span>${n1(pred.p10)} a ${n1(pred.p90)}</span></div>
       </div>
+      ${marketBlock(oddsByGame().get(pred.id), pred.p, pred.margin, pred.total)}
       <h2>Distribución del margen</h2>
       ${normalCurve(pred.margin, pred.sigma)}
       <p class="hint">La línea blanca es empate. El área a la derecha es la probabilidad de victoria local.</p>
@@ -790,6 +818,7 @@ function compareView(params) {
           : 'No significativa tras corregir por comparaciones múltiples: con esta muestra no se puede afirmar que uno sea mejor.'
       }</p>`;
     })()}
+    ${marketBlock(oddsByPair(a, b), p, margin, total)}
     <section class="two">
       <div><h2>Estadística</h2>${barsCompare(a, b, rows)}</div>
       <div><h2>Distribución</h2>${normalCurve(margin, model.sigma_margin)}</div>
@@ -1028,7 +1057,10 @@ function dataView() {
         .map((s) => `<tr><td><strong>${esc(s.id)}</strong></td><td>${esc(s.name)}</td><td>${esc(s.status)}</td><td>${esc(s.license)}</td><td class="left">${esc(s.notes ?? '')}</td></tr>`)
         .join('')}</tbody>
     </table></div>
-    <p class="hint">Versión de métricas: ${esc(m.metrics_version)}</p>`;
+    <p class="hint">Versión de métricas: ${esc(m.metrics_version)}</p>
+    ${DB.odds
+      ? `<p class="hint">Cuotas: ${esc(DB.odds.book)} · capturadas ${esc(fmtTime(DB.odds.captured_at))} · ${DB.odds.matched}/${DB.odds.games.length} partidos casados con el calendario.</p>`
+      : '<p class="hint">Sin cuotas cargadas.</p>'}`;
 }
 
 // ------------------------------------------------------------------ router

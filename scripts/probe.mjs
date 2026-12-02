@@ -15,6 +15,8 @@ const urls = {
   espn: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard',
   stats:
     'https://stats.nba.com/stats/leaguedashteamstats?LeagueID=00&MeasureType=Base&PerMode=PerGame&Season=2024-25&SeasonType=Regular%20Season&TeamID=0',
+  kambi:
+    'https://us.offering-api.kambicdn.com/offering/v2018/betplay/listView/basketball/nba.json?channel_id=1&client_id=200&lang=es_CO&market=CO&useCombined=true&useCombinedLive=true',
 };
 
 const out = {};
