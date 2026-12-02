@@ -1,0 +1,60 @@
+name: Actualizar cuotas
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'odds-trigger.txt'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  odds:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run odds
+
+      - name: Publicar cuotas
+        id: commit
+        run: |
+          git config user.name "sabermetria-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add site/data/odds.json
+          if git diff --quiet --cached; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "odds: $(date -u +%Y-%m-%dT%H:%M)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.commit.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+      - if: steps.commit.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - if: steps.commit.outputs.changed == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

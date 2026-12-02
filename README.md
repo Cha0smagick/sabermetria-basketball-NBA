@@ -43,7 +43,8 @@ Abre `http://localhost:3109/docs` para Swagger UI.
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `refresh.yml` | 10:00 y 22:00 UTC, o manual | Postgres efímero → ingesta → validación → métricas → commit → **deploy de Pages** |
+| `refresh.yml` | 10:00 y 22:00 UTC, o manual | Postgres efímero → ingesta → validación → métricas → cuotas → commit → **deploy de Pages** |
+| `odds.yml` | cada 30 min, o manual | cuotas de Betplay (Kambi) → commit → deploy si cambian |
 | `pages.yml` | cada push local | publica `site/` |
 | `probe.yml` | manual | comprueba qué fuentes responden desde el runner |
 

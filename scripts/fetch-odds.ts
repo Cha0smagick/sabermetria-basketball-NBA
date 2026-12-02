@@ -148,8 +148,20 @@ const out = {
   games,
 };
 
-await writeFile(join(process.cwd(), 'site', 'data', 'odds.json'), `${JSON.stringify(out, null, 2)}\n`);
-console.log(`odds.json: ${games.length} partidos con cuotas · ${out.matched} casados con el calendario`);
+const outPath = join(process.cwd(), 'site', 'data', 'odds.json');
+let previous: { games?: unknown } | null = null;
+try {
+  previous = JSON.parse(await readFile(outPath, 'utf8'));
+} catch {
+  /* primera vez */
+}
+
+if (previous && JSON.stringify(previous.games) === JSON.stringify(games)) {
+  console.log('odds.json sin cambios');
+} else {
+  await writeFile(outPath, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(`odds.json: ${games.length} partidos con cuotas · ${out.matched} casados con el calendario`);
+}
 for (const g of games.filter((x) => x.gameId).slice(0, 4)) {
   console.log(
     ` ${g.awayAbbr}@${g.homeAbbr}  ML ${g.mlAway}/${g.mlHome}  spread ${g.spreadHome}  total ${g.total}`,
