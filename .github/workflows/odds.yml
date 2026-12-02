@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "sabermetria-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add site/data/odds.json
+          git add site/data/odds.json site/data/picks.json
           if git diff --quiet --cached; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

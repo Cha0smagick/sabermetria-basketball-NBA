@@ -37,7 +37,7 @@ for (const [k, v] of Object.entries(ALIAS)) abbrByName.set(k, v);
 
 const predictions = JSON.parse(
   await readFile(join(process.cwd(), 'site', 'data', 'predictions.json'), 'utf8'),
-) as { id: string; date: string; home: { abbr: string }; away: { abbr: string } }[];
+) as { id: string; date: string; p: number; margin: number; total: number; home: { abbr: string }; away: { abbr: string } }[];
 
 const res = await fetch(LIST, {
   headers: {
@@ -147,6 +147,110 @@ const out = {
   matched: games.filter((g) => g.gameId).length,
   games,
 };
+
+// ---- picks: regla mecánica, sin bola de cristal
+// edge = modelo − mercado (pp). Se apuesta solo si hay valor, y se revisa si la
+// discrepancia es tan grande que huele a información que el modelo no tiene.
+const EDGE_MIN = 5;
+const EDGE_MAX = 12;
+const ODDS_MAX = 4;
+const KELLY_FRACTION = 0.25;
+const STAKE_CAP = 0.03;
+
+const picks = games
+  .filter((g) => g.gameId && g.mlHome && g.mlAway && g.impliedHome != null)
+  .map((g) => {
+    const pred = predictions.find((p) => p.id === g.gameId)!;
+    const pModel = pred.p;
+    const pMarketHome = g.impliedHome as number;
+
+    const side = pModel >= pMarketHome ? 'home' : 'away';
+    const pSide = side === 'home' ? pModel : 1 - pModel;
+    const pMarketSide = side === 'home' ? pMarketHome : 1 - pMarketHome;
+    const odds = (side === 'home' ? g.mlHome : g.mlAway) as number;
+    const edge = (pSide - pMarketSide) * 100;
+    const ev = pSide * odds - 1;
+    const kelly = odds > 1 ? ev / (odds - 1) : 0;
+    const stake = Math.max(0, Math.min(STAKE_CAP, kelly * KELLY_FRACTION));
+
+    let decision: 'apostar' | 'revisar' | 'no_apostar' = 'no_apostar';
+    if (edge >= EDGE_MIN && ev > 0 && edge <= EDGE_MAX) decision = 'apostar';
+    else if (edge > EDGE_MAX) decision = 'revisar';
+
+    // En cuotas altas el modelo es menos fiable: el sesgo de longshot es real.
+    if (decision === 'apostar' && odds > ODDS_MAX) {
+      decision = 'revisar';
+    }
+
+    const confidence = edge >= 8 && edge <= EDGE_MAX ? 'alta' : edge >= EDGE_MIN ? 'media' : 'baja';
+
+    const reason =
+      decision === 'apostar'
+        ? `Modelo ${(pSide * 100).toFixed(1)}% vs mercado ${(pMarketSide * 100).toFixed(1)}%: +${edge.toFixed(1)} pp`
+        : decision === 'revisar'
+          ? odds > ODDS_MAX
+            ? `Cuota ${odds.toFixed(2)} > ${ODDS_MAX.toFixed(2)}: en longshots el modelo es menos fiable`
+            : `Discrepancia de ${edge.toFixed(0)} pp: probablemente falta información (lesiones, descanso), no valor`
+          : edge > 0
+            ? `Ventaja de solo ${edge.toFixed(1)} pp: por debajo del umbral de ${EDGE_MIN} pp`
+            : 'El mercado paga menos de lo que el modelo cree que vale';
+
+    return {
+      gameId: g.gameId,
+      start: g.start,
+      homeAbbr: g.homeAbbr,
+      awayAbbr: g.awayAbbr,
+      side,
+      sideAbbr: side === 'home' ? g.homeAbbr : g.awayAbbr,
+      pModel: +pSide.toFixed(4),
+      pMarket: +pMarketSide.toFixed(4),
+      odds: +odds.toFixed(2),
+      edge: +edge.toFixed(2),
+      ev: +(ev * 100).toFixed(2),
+      stake: +(stake * 100).toFixed(2),
+      decision,
+      confidence,
+      reason,
+    };
+  })
+  .sort((a, b) => b.edge - a.edge);
+
+// Límite de exposición: como máximo 3 picks por día. Sin esto, un modelo que
+// discrepa en 10 de 15 partidos te haría apostar el 30 % de la banca.
+const MAX_PICKS = 3;
+let booked = 0;
+for (const p of picks) {
+  if (p.decision !== 'apostar') continue;
+  if (booked >= MAX_PICKS) {
+    p.decision = 'no_apostar';
+    p.stake = 0;
+    p.reason = `Fuera del límite de ${MAX_PICKS} picks diarios (ventaja ${p.edge.toFixed(1)} pp)`;
+  } else {
+    booked++;
+  }
+}
+for (const p of picks) if (p.decision !== 'apostar') p.stake = 0;
+
+const picksOut = {
+  generated_at: new Date().toISOString(),
+  book: 'Betplay',
+  rule: {
+    edge_min_pp: EDGE_MIN,
+    edge_max_pp: EDGE_MAX,
+    kelly_fraction: KELLY_FRACTION,
+    stake_cap_pct: STAKE_CAP * 100,
+    max_picks: MAX_PICKS,
+    note: 'Regla mecánica. No hay apuesta segura: "confianza alta" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado.',
+  },
+  counts: {
+    apostar: picks.filter((p) => p.decision === 'apostar').length,
+    revisar: picks.filter((p) => p.decision === 'revisar').length,
+    no_apostar: picks.filter((p) => p.decision === 'no_apostar').length,
+  },
+  picks,
+};
+
+await writeFile(join(process.cwd(), 'site', 'data', 'picks.json'), `${JSON.stringify(picksOut, null, 2)}\n`);
 
 const outPath = join(process.cwd(), 'site', 'data', 'odds.json');
 let previous: { games?: unknown } | null = null;

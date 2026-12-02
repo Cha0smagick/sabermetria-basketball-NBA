@@ -15,7 +15,7 @@ const headshot = (id, width = 150) =>
   `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
 const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
-const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null, odds: null };
+const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null, odds: null, picks: null };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ charts
@@ -248,7 +248,7 @@ function calibrationChart(cal) {
 
 
 async function loadCore() {
-  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats', 'odds'];
+  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats', 'odds', 'picks'];
   const entries = await Promise.all(
     files.map(async (f) => {
       const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
@@ -464,6 +464,30 @@ const upcomingNow = () => {
 };
 
 const oddsByGame = () => new Map((DB.odds?.games ?? []).filter((g) => g.gameId).map((g) => [g.gameId, g]));
+const picksByGame = () => new Map((DB.picks?.picks ?? []).map((p) => [p.gameId, p]));
+
+const PICK_LABEL = {
+  apostar: ['APOSTAR', 'ok'],
+  revisar: ['REVISAR', 'warn'],
+  no_apostar: ['NO APOSTAR', 'muted'],
+};
+
+function pickBadge(pk) {
+  if (!pk) return '';
+  const [label, cls] = PICK_LABEL[pk.decision];
+  return `<span class="pick ${cls}">${label}</span>`;
+}
+
+function pickCard(pk) {
+  return `<a class="card pick-card" href="#/game/${esc(pk.gameId)}">
+    <div class="when">${pickBadge(pk)} <span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span></div>
+    <div class="verdict">${esc(pk.sideAbbr)} @ <b>${pk.odds}</b></div>
+    <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
+    <div class="rowline"><span>Ventaja</span><span class="${sign(pk.edge)}">+${pk.edge} pp</span></div>
+    <div class="rowline"><span>EV / banca</span><span>${pk.ev > 0 ? '+' : ''}${pk.ev}% / ${pk.stake}%</span></div>
+    <p class="hint caution">${esc(pk.reason)}</p>
+  </a>`;
+}
 const oddsByPair = (a, b) =>
   (DB.odds?.games ?? []).find(
     (g) =>
@@ -490,15 +514,18 @@ function marketBlock(o, modelP, modelMargin, modelTotal) {
 function homeView() {
   const preds = upcomingNow().slice(0, 16);
   const oddsMap = oddsByGame();
+  const picksMap = picksByGame();
   const cards = preds
     .map((p) => {
       const fav = p.p >= 0.5 ? p.home : p.away;
       const prob = Math.max(p.p, 1 - p.p);
       const o = oddsMap.get(p.id);
+      const pk = picksMap.get(p.id);
       return `<a class="card pred" href="#/game/${esc(p.id)}">
         <div class="when">${esc(fmtTime(p.date))}</div>
         <div class="matchup"><span>${logo(p.away.id, 16)} ${esc(p.away.abbr)} @ ${logo(p.home.id, 16)} ${esc(p.home.abbr)}</span><span class="prob">${pct(prob)}</span></div>
         <div class="verdict">${esc(fav.abbr)} gana por <b>${n1(Math.abs(p.margin))}</b></div>
+        ${pk ? `<div class="pickline">${pickBadge(pk)} <span>${esc(pk.sideAbbr)} @ ${pk.odds} · ${pk.ev > 0 ? '+' : ''}${pk.ev}% EV</span></div>` : ''}
         <div class="rowline"><span>Total</span><span>${n1(p.total)}</span></div>
         <div class="rowline"><span>Rango 80 %</span><span>${n1(Math.min(p.p10, p.p90))} a ${n1(Math.max(p.p10, p.p90))}</span></div>
         ${o ? marketBlock(o, p.p, p.margin, p.total) : ''}
@@ -533,6 +560,16 @@ function homeView() {
 
   return `
     ${hero}
+    ${DB.picks
+      ? `<section>
+          <h2>Picks contra Betplay <small>${DB.picks.counts.apostar} apostar · ${DB.picks.counts.revisar} revisar · ${DB.picks.counts.no_apostar} no apostar</small></h2>
+          <div class="grid">${
+            DB.picks.picks.filter((p) => p.decision !== 'no_apostar').slice(0, 8).map(pickCard).join('') ||
+            '<p class="hint">Ningún partido supera el umbral de 5 pp.</p>'
+          }</div>
+          <p class="hint">${esc(DB.picks.rule.note)} Umbral ${DB.picks.rule.edge_min_pp}–${DB.picks.rule.edge_max_pp} pp. Banca máxima ${DB.picks.rule.stake_cap_pct}% por pick.</p>
+        </section>`
+      : ''}
     ${DB.live.length
       ? `<section><h2>En vivo <small>${DB.live.length}</small></h2><div class="grid">${DB.live.map(liveCard).join('')}</div></section>`
       : ''}
@@ -720,6 +757,16 @@ function gameView(id) {
         <div class="rowline"><span>Margen 80 % (local)</span><span>${n1(pred.p10)} a ${n1(pred.p90)}</span></div>
       </div>
       ${marketBlock(oddsByGame().get(pred.id), pred.p, pred.margin, pred.total)}
+      ${(() => {
+        const pk = picksByGame().get(pred.id);
+        if (!pk) return '';
+        return `<div class="market">
+          <div class="pickline">${pickBadge(pk)} <b>${esc(pk.sideAbbr)} @ ${pk.odds}</b> · confianza ${esc(pk.confidence)}</div>
+          <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
+          <div class="rowline"><span>EV / banca</span><span>${pk.ev > 0 ? '+' : ''}${pk.ev}% / ${pk.stake}%</span></div>
+          <p class="hint caution">${esc(pk.reason)}</p>
+        </div>`;
+      })()}
       <h2>Distribución del margen</h2>
       ${normalCurve(pred.margin, pred.sigma)}
       <p class="hint">La línea blanca es empate. El área a la derecha es la probabilidad de victoria local.</p>
@@ -1060,7 +1107,10 @@ function dataView() {
     <p class="hint">Versión de métricas: ${esc(m.metrics_version)}</p>
     ${DB.odds
       ? `<p class="hint">Cuotas: ${esc(DB.odds.book)} · capturadas ${esc(fmtTime(DB.odds.captured_at))} · ${DB.odds.matched}/${DB.odds.games.length} partidos casados con el calendario.</p>`
-      : '<p class="hint">Sin cuotas cargadas.</p>'}`;
+      : '<p class="hint">Sin cuotas cargadas.</p>'}
+    ${DB.picks
+      ? `<p class="hint">Picks: ${DB.picks.counts.apostar} apostar · ${DB.picks.counts.revisar} revisar · ${DB.picks.counts.no_apostar} no apostar. Regla: ventaja ${DB.picks.rule.edge_min_pp}–${DB.picks.rule.edge_max_pp} pp, stake máximo ${DB.picks.rule.stake_cap_pct}%.</p>`
+      : ''}`;
 }
 
 // ------------------------------------------------------------------ router

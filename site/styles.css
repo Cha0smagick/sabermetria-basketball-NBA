@@ -192,6 +192,17 @@ code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-
 .market .rowline { font-size: 12px; margin-top: 4px; }
 .market .caution { margin: 8px 0 0; font-size: 11.5px; color: #e9c780; }
 
+.pick {
+  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px;
+  padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+}
+.pick.ok { background: rgba(70,196,106,.16); color: var(--pos); border: 1px solid rgba(70,196,106,.45); }
+.pick.warn { background: rgba(245,165,36,.14); color: var(--accent); border: 1px solid rgba(245,165,36,.45); }
+.pick.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.pickline { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font-size: 12px; color: var(--muted); }
+.pickline b { color: var(--text); }
+.pick-card .verdict { font-size: 15px; }
+
 .logo { display: inline-block; vertical-align: -3px; margin-right: 3px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neg); margin-right: 6px; animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
