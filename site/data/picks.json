@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T18:17:04.488Z",
+  "generated_at": "2026-12-02T18:19:46.288Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -101,6 +101,23 @@
       "reason": "Cuota 8.00 > 4.00: en longshots el modelo es menos fiable"
     },
     {
+      "gameId": "0022600330",
+      "start": "2026-12-03T01:00:00Z",
+      "homeAbbr": "DAL",
+      "awayAbbr": "ORL",
+      "side": "home",
+      "sideAbbr": "DAL",
+      "pModel": 0.594,
+      "pMarket": 0.4987,
+      "odds": 1.93,
+      "edge": 9.53,
+      "ev": 14.64,
+      "stake": 3,
+      "decision": "apostar",
+      "confidence": "alta",
+      "reason": "Modelo 59.4% vs mercado 49.9%: +9.5 pp"
+    },
+    {
       "gameId": "0022600332",
       "start": "2026-12-03T01:00:00Z",
       "homeAbbr": "NOP",
@@ -129,10 +146,10 @@
       "odds": 2.4,
       "edge": 8.6,
       "ev": 16.64,
-      "stake": 2.97,
-      "decision": "apostar",
+      "stake": 0,
+      "decision": "no_apostar",
       "confidence": "alta",
-      "reason": "Modelo 48.6% vs mercado 40.0%: +8.6 pp"
+      "reason": "Fuera del límite de 3 picks diarios (ventaja 8.6 pp)"
     },
     {
       "gameId": "0022600329",
@@ -167,23 +184,6 @@
       "decision": "no_apostar",
       "confidence": "media",
       "reason": "Fuera del límite de 3 picks diarios (ventaja 7.1 pp)"
-    },
-    {
-      "gameId": "0022600330",
-      "start": "2026-12-03T01:00:00Z",
-      "homeAbbr": "DAL",
-      "awayAbbr": "ORL",
-      "side": "home",
-      "sideAbbr": "DAL",
-      "pModel": 0.594,
-      "pMarket": 0.5247,
-      "odds": 1.83,
-      "edge": 6.93,
-      "ev": 8.7,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "media",
-      "reason": "Fuera del límite de 3 picks diarios (ventaja 6.9 pp)"
     },
     {
       "gameId": "0022600334",
