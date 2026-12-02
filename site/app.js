@@ -488,6 +488,67 @@ function pickCard(pk) {
     <p class="hint caution">${esc(pk.reason)}</p>
   </a>`;
 }
+
+function topPickCard(pk, rank) {
+  return `<a class="card top-pick" href="#/game/${esc(pk.gameId)}">
+    <div class="rank">#${rank}</div>
+    <div class="pickline">${pickBadge(pk)} <span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span></div>
+    <div class="verdict">${esc(pk.sideAbbr)} gana a cuota <b>${pk.odds}</b></div>
+    <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
+    <div class="rowline"><span>Ventaja</span><span class="pos">+${pk.edge} pp</span></div>
+    <div class="rowline"><span>EV</span><span class="pos">+${pk.ev}%</span></div>
+    <div class="rowline"><span>Banca sugerida</span><span>${pk.stake}%</span></div>
+    <p class="hint caution">${esc(pk.reason)}</p>
+  </a>`;
+}
+
+function teamCompareBlock(homeId, awayId) {
+  const h = DB.teams.find((t) => t.id === homeId);
+  const a = DB.teams.find((t) => t.id === awayId);
+  if (!h || !a) return '';
+  const rows = [
+    ['Récord', `${h.w}-${h.l}`, `${a.w}-${a.l}`],
+    ['Net rating', n1(h.net), n1(a.net)],
+    ['ORtg', n1(h.ortg), n1(a.ortg)],
+    ['DRtg', n1(h.drtg), n1(a.drtg)],
+    ['Ritmo', n1(h.pace), n1(a.pace)],
+    ['eFG%', n1(h.efg), n1(a.efg)],
+    ['TOV%', n1(h.tovPct), n1(a.tovPct)],
+    ['ORB%', n1(h.orbPct), n1(a.orbPct)],
+    ['FTr', n1(h.ftr), n1(a.ftr)],
+    ['Últimos 10', `${h.last10.w}-${h.last10.l}`, `${a.last10.w}-${a.last10.l}`],
+    ['Elo', String(h.elo), String(a.elo)],
+  ];
+  const h2h = DB.games
+    .filter(
+      (g) =>
+        (g.home.id === h.id && g.away.id === a.id) || (g.home.id === a.id && g.away.id === h.id),
+    )
+    .slice(-5)
+    .reverse();
+
+  return `<section>
+    <h2>Comparación de equipos</h2>
+    <div class="table-wrap"><table class="cmp-table">
+      <thead><tr><th>${link(`#/team/${h.id}`, h.abbr)}</th><th class="metric">Métrica</th><th>${link(`#/team/${a.id}`, a.abbr)}</th></tr></thead>
+      <tbody>${rows
+        .map(([k, x, y]) => `<tr><td>${x}</td><td class="metric">${k}</td><td>${y}</td></tr>`)
+        .join('')}</tbody>
+    </table></div>
+    ${
+      h2h.length
+        ? `<h2>Enfrentamientos</h2><div class="table-wrap"><table>
+            <thead><tr><th>Fecha</th><th>Local</th><th>Visitante</th><th>Resultado</th><th></th></tr></thead>
+            <tbody>${h2h
+              .map(
+                (g) =>
+                  `<tr><td>${fmtDate(g.date)}</td><td>${link(`#/team/${g.home.id}`, g.home.abbr)}</td><td>${link(`#/team/${g.away.id}`, g.away.abbr)}</td><td>${g.home.score}-${g.away.score}</td><td>${link(`#/game/${g.id}`, 'ver')}</td></tr>`,
+              )
+              .join('')}</tbody></table></div>`
+        : '<p class="hint">Sin enfrentamientos esta temporada.</p>'
+    }
+  </section>`;
+}
 const oddsByPair = (a, b) =>
   (DB.odds?.games ?? []).find(
     (g) =>
@@ -560,6 +621,15 @@ function homeView() {
 
   return `
     ${hero}
+    ${(() => {
+      const top = (DB.picks?.picks ?? []).filter((p) => p.decision === 'apostar').slice(0, 3);
+      if (!top.length) return '';
+      return `<section>
+        <h2>Top 3 de hoy <small>contra Betplay</small></h2>
+        <div class="top-grid">${top.map((p, i) => topPickCard(p, i + 1)).join('')}</div>
+        <p class="hint">Máximo 3 picks y ${DB.picks.rule.stake_cap_pct}% de banca por pick. No es consejo financiero: es una regla mecánica sin historial validado contra el cierre.</p>
+      </section>`;
+    })()}
     ${DB.picks
       ? `<section>
           <h2>Picks contra Betplay <small>${DB.picks.counts.apostar} apostar · ${DB.picks.counts.revisar} revisar · ${DB.picks.counts.no_apostar} no apostar</small></h2>
@@ -767,6 +837,7 @@ function gameView(id) {
           <p class="hint caution">${esc(pk.reason)}</p>
         </div>`;
       })()}
+      ${teamCompareBlock(pred.home.id, pred.away.id)}
       <h2>Distribución del margen</h2>
       ${normalCurve(pred.margin, pred.sigma)}
       <p class="hint">La línea blanca es empate. El área a la derecha es la probabilidad de victoria local.</p>

@@ -203,6 +203,12 @@ code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-
 .pickline b { color: var(--text); }
 .pick-card .verdict { font-size: 15px; }
 
+.top-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.top-pick { position: relative; border-color: #2e4a37; background: linear-gradient(180deg, #14251b, var(--surface)); }
+.top-pick .rank { position: absolute; top: 8px; right: 14px; font-size: 30px; font-weight: 800; color: rgba(245,165,36,.28); }
+.top-pick .verdict { font-size: 15px; }
+.cmp-table td.metric, .cmp-table th.metric { text-align: center; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; }
+
 .logo { display: inline-block; vertical-align: -3px; margin-right: 3px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--neg); margin-right: 6px; animation: pulse 1.6s infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
