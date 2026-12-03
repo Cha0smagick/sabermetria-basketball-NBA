@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T19:46:45.995Z",
+  "generated_at": "2026-12-03T21:19:39.274Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -40,14 +40,14 @@
       "side": "home",
       "sideAbbr": "CHI",
       "pModel": 0.461,
-      "pMarket": 0.4,
-      "odds": 2.4,
-      "edge": 6.1,
-      "ev": 10.64,
-      "stake": 1.9,
+      "pMarket": 0.3877,
+      "odds": 2.48,
+      "edge": 7.33,
+      "ev": 14.33,
+      "stake": 2.42,
       "decision": "apostar",
       "confidence": "media",
-      "reason": "Modelo 46.1% vs mercado 40.0%: +6.1 pp"
+      "reason": "Modelo 46.1% vs mercado 38.8%: +7.3 pp"
     },
     {
       "gameId": "0022601201",
