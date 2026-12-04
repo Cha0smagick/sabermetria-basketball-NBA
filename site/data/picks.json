@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T18:38:31.221Z",
+  "generated_at": "2026-12-04T19:16:56.259Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -50,6 +50,23 @@
       "reason": "Modelo 50.1% vs mercado 42.1%: +8.0 pp"
     },
     {
+      "gameId": "0022601202",
+      "start": "2026-12-05T00:00:00Z",
+      "homeAbbr": "ATL",
+      "awayAbbr": "PHI",
+      "side": "home",
+      "sideAbbr": "ATL",
+      "pModel": 0.504,
+      "pMarket": 0.4974,
+      "odds": 1.93,
+      "edge": 0.66,
+      "ev": -2.73,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 0.7 pp: por debajo del umbral de 5 pp"
+    },
+    {
       "gameId": "0022601203",
       "start": "2026-12-05T02:30:00Z",
       "homeAbbr": "DAL",
@@ -65,23 +82,6 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 0.5 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022601202",
-      "start": "2026-12-05T00:00:00Z",
-      "homeAbbr": "ATL",
-      "awayAbbr": "PHI",
-      "side": "home",
-      "sideAbbr": "ATL",
-      "pModel": 0.504,
-      "pMarket": 0.5,
-      "odds": 1.92,
-      "edge": 0.4,
-      "ev": -3.23,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 0.4 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
