@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T10:02:17.163Z",
+  "generated_at": "2026-12-04T10:55:39.672Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,8 +10,8 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 1,
-    "revisar": 1,
+    "apostar": 2,
+    "revisar": 0,
     "no_apostar": 2
   },
   "picks": [
@@ -22,15 +22,15 @@
       "awayAbbr": "MEM",
       "side": "away",
       "sideAbbr": "MEM",
-      "pModel": 0.485,
+      "pModel": 0.479,
       "pMarket": 0.3614,
       "odds": 2.65,
-      "edge": 12.36,
-      "ev": 28.52,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Discrepancia de 12 pp: probablemente falta información (lesiones, descanso), no valor"
+      "edge": 11.76,
+      "ev": 26.93,
+      "stake": 3,
+      "decision": "apostar",
+      "confidence": "alta",
+      "reason": "Modelo 47.9% vs mercado 36.1%: +11.8 pp"
     },
     {
       "gameId": "0022601201",
@@ -39,15 +39,15 @@
       "awayAbbr": "BOS",
       "side": "home",
       "sideAbbr": "DET",
-      "pModel": 0.502,
+      "pModel": 0.501,
       "pMarket": 0.4436,
       "odds": 2.17,
-      "edge": 5.84,
-      "ev": 8.93,
-      "stake": 1.91,
+      "edge": 5.74,
+      "ev": 8.72,
+      "stake": 1.86,
       "decision": "apostar",
       "confidence": "media",
-      "reason": "Modelo 50.2% vs mercado 44.4%: +5.8 pp"
+      "reason": "Modelo 50.1% vs mercado 44.4%: +5.7 pp"
     },
     {
       "gameId": "0022601202",
@@ -56,15 +56,15 @@
       "awayAbbr": "PHI",
       "side": "home",
       "sideAbbr": "ATL",
-      "pModel": 0.505,
-      "pMarket": 0.4611,
-      "odds": 2.08,
-      "edge": 4.39,
-      "ev": 5.04,
+      "pModel": 0.504,
+      "pMarket": 0.4805,
+      "odds": 2,
+      "edge": 2.35,
+      "ev": 0.8,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 4.4 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 2.4 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022601203",
