@@ -1,1 +1,1 @@
-[]
+[{"id":"0022601203","date":"2026-12-05T02:30:00Z","home":{"id":1610612742,"abbr":"DAL","name":"Dallas Mavericks","net":-0.1,"ortg":110.8,"drtg":110.9,"elo":1506,"pace":100.6},"away":{"id":1610612759,"abbr":"SAS","name":"San Antonio Spurs","net":9.6,"ortg":116.3,"drtg":106.7,"elo":1617,"pace":100.9},"p":0.259,"margin":-7.6,"total":228.8,"sigma":12.2,"p10":-23.2,"p90":8.1,"homeScore":33,"awayScore":34,"period":1,"ingested":true}]
