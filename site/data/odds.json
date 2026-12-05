@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-05T18:35:59.164Z",
+  "captured_at": "2026-12-05T18:50:50.633Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 9,
@@ -43,15 +43,15 @@
       "start": "2026-12-06T20:30:00Z",
       "homeAbbr": "HOU",
       "awayAbbr": "PHX",
-      "mlHome": 1.24,
-      "mlAway": 4.1,
-      "impliedHome": 0.7678,
+      "mlHome": 1.25,
+      "mlAway": 3.95,
+      "impliedHome": 0.7596,
       "spreadHome": -9.5,
-      "spreadHomeOdds": 1.89,
-      "spreadAwayOdds": 1.91,
-      "total": 219.5,
-      "overOdds": 1.85,
-      "underOdds": 1.96
+      "spreadHomeOdds": 1.94,
+      "spreadAwayOdds": 1.87,
+      "total": 221.5,
+      "overOdds": 1.91,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1030026489,

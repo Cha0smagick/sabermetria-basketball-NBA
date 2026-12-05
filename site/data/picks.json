@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T18:35:59.165Z",
+  "generated_at": "2026-12-05T18:50:50.634Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -108,14 +108,14 @@
       "side": "home",
       "sideAbbr": "HOU",
       "pModel": 0.801,
-      "pMarket": 0.7678,
-      "odds": 1.24,
-      "edge": 3.32,
-      "ev": -0.68,
+      "pMarket": 0.7596,
+      "odds": 1.25,
+      "edge": 4.14,
+      "ev": 0.12,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 3.3 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 4.1 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022601207",
