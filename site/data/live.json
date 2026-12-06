@@ -1,1 +1,1 @@
-[]
+[{"id":"0022601201","date":"2026-12-06T00:30:00Z","home":{"id":1610612765,"abbr":"DET","name":"Detroit Pistons","net":6.8,"ortg":112.8,"drtg":106,"elo":1580,"pace":98.9},"away":{"id":1610612738,"abbr":"BOS","name":"Boston Celtics","net":6.8,"ortg":112.3,"drtg":105.6,"elo":1600,"pace":98.8},"p":0.501,"margin":0,"total":222.5,"sigma":12.2,"p10":-15.6,"p90":15.7,"homeScore":100,"awayScore":109,"period":4,"ingested":true}]

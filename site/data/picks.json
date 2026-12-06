@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T00:40:43.792Z",
+  "generated_at": "2026-12-06T02:54:30.035Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -11,7 +11,7 @@
   },
   "counts": {
     "apostar": 2,
-    "revisar": 3,
+    "revisar": 2,
     "no_apostar": 4
   },
   "picks": [
@@ -33,23 +33,6 @@
       "reason": "Discrepancia de 17 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
-      "gameId": "0022601201",
-      "start": "2026-12-06T00:46:00Z",
-      "homeAbbr": "DET",
-      "awayAbbr": "BOS",
-      "side": "home",
-      "sideAbbr": "DET",
-      "pModel": 0.501,
-      "pMarket": 0.3765,
-      "odds": 2.55,
-      "edge": 12.45,
-      "ev": 27.75,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Discrepancia de 12 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
-    {
       "gameId": "0022601204",
       "start": "2026-12-06T03:00:00Z",
       "homeAbbr": "POR",
@@ -57,14 +40,14 @@
       "side": "away",
       "sideAbbr": "MEM",
       "pModel": 0.479,
-      "pMarket": 0.3877,
-      "odds": 2.48,
-      "edge": 9.13,
-      "ev": 18.79,
-      "stake": 3,
+      "pMarket": 0.394,
+      "odds": 2.43,
+      "edge": 8.5,
+      "ev": 16.4,
+      "stake": 2.87,
       "decision": "apostar",
       "confidence": "alta",
-      "reason": "Modelo 47.9% vs mercado 38.8%: +9.1 pp"
+      "reason": "Modelo 47.9% vs mercado 39.4%: +8.5 pp"
     },
     {
       "gameId": "0022601210",
@@ -101,23 +84,6 @@
       "reason": "Cuota 5.00 > 4.00: en longshots el modelo es menos fiable"
     },
     {
-      "gameId": "0022601206",
-      "start": "2026-12-06T22:00:00Z",
-      "homeAbbr": "UTA",
-      "awayAbbr": "MIL",
-      "side": "away",
-      "sideAbbr": "MIL",
-      "pModel": 0.427,
-      "pMarket": 0.399,
-      "odds": 2.38,
-      "edge": 2.8,
-      "ev": 1.63,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 2.8 pp: por debajo del umbral de 5 pp"
-    },
-    {
       "gameId": "0022601205",
       "start": "2026-12-06T20:30:00Z",
       "homeAbbr": "HOU",
@@ -152,6 +118,23 @@
       "reason": "Ventaja de solo 2.5 pp: por debajo del umbral de 5 pp"
     },
     {
+      "gameId": "0022601206",
+      "start": "2026-12-06T22:00:00Z",
+      "homeAbbr": "UTA",
+      "awayAbbr": "MIL",
+      "side": "away",
+      "sideAbbr": "MIL",
+      "pModel": 0.427,
+      "pMarket": 0.402,
+      "odds": 2.35,
+      "edge": 2.5,
+      "ev": 0.35,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 2.5 pp: por debajo del umbral de 5 pp"
+    },
+    {
       "gameId": "0022601211",
       "start": "2026-12-07T02:00:00Z",
       "homeAbbr": "DEN",
@@ -159,14 +142,14 @@
       "side": "away",
       "sideAbbr": "SAC",
       "pModel": 0.158,
-      "pMarket": 0.1575,
-      "odds": 6.1,
-      "edge": 0.05,
-      "ev": -3.62,
+      "pMarket": 0.1543,
+      "odds": 6.25,
+      "edge": 0.37,
+      "ev": -1.25,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 0.1 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.4 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
