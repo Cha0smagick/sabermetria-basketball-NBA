@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T04:26:03.742Z",
+  "generated_at": "2026-12-07T15:55:09.004Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -23,9 +23,9 @@
       "side": "home",
       "sideAbbr": "MEM",
       "pModel": 0.438,
-      "pMarket": 0.2903,
+      "pMarket": 0.2918,
       "odds": 3.3,
-      "edge": 14.77,
+      "edge": 14.62,
       "ev": 44.54,
       "stake": 0,
       "decision": "revisar",
@@ -40,14 +40,14 @@
       "side": "away",
       "sideAbbr": "MIA",
       "pModel": 0.602,
-      "pMarket": 0.4751,
+      "pMarket": 0.4792,
       "odds": 2,
-      "edge": 12.69,
+      "edge": 12.28,
       "ev": 20.4,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
-      "reason": "Discrepancia de 13 pp: probablemente falta información (lesiones, descanso), no valor"
+      "reason": "Discrepancia de 12 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
       "gameId": "0022601213",
@@ -57,14 +57,14 @@
       "side": "home",
       "sideAbbr": "TOR",
       "pModel": 0.75,
-      "pMarket": 0.649,
-      "odds": 1.46,
-      "edge": 10.1,
-      "ev": 9.5,
+      "pMarket": 0.6667,
+      "odds": 1.44,
+      "edge": 8.33,
+      "ev": 8,
       "stake": 3,
       "decision": "apostar",
       "confidence": "alta",
-      "reason": "Modelo 75.0% vs mercado 64.9%: +10.1 pp"
+      "reason": "Modelo 75.0% vs mercado 66.7%: +8.3 pp"
     },
     {
       "gameId": "0022601215",
@@ -74,14 +74,14 @@
       "side": "away",
       "sideAbbr": "GSW",
       "pModel": 0.664,
-      "pMarket": 0.5965,
-      "odds": 1.61,
-      "edge": 6.75,
-      "ev": 6.9,
-      "stake": 2.83,
+      "pMarket": 0.5919,
+      "odds": 1.62,
+      "edge": 7.21,
+      "ev": 7.57,
+      "stake": 3,
       "decision": "apostar",
       "confidence": "media",
-      "reason": "Modelo 66.4% vs mercado 59.7%: +6.7 pp"
+      "reason": "Modelo 66.4% vs mercado 59.2%: +7.2 pp"
     },
     {
       "gameId": "0022601229",
@@ -91,14 +91,14 @@
       "side": "away",
       "sideAbbr": "BOS",
       "pModel": 0.623,
-      "pMarket": 0.5905,
-      "odds": 1.63,
-      "edge": 3.25,
-      "ev": 1.55,
+      "pMarket": 0.6123,
+      "odds": 1.57,
+      "edge": 1.07,
+      "ev": -2.19,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 3.2 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.1 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022601214",
@@ -108,14 +108,14 @@
       "side": "home",
       "sideAbbr": "CHI",
       "pModel": 0.608,
-      "pMarket": 0.5903,
-      "odds": 1.61,
-      "edge": 1.77,
-      "ev": -2.11,
+      "pMarket": 0.6,
+      "odds": 1.6,
+      "edge": 0.8,
+      "ev": -2.72,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.8 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.8 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
