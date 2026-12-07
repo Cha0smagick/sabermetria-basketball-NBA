@@ -1,1 +1,1 @@
-[]
+[{"id":"0022601211","date":"2026-12-07T02:00:00Z","home":{"id":1610612743,"abbr":"DEN","name":"Denver Nuggets","net":-0.9,"ortg":113.5,"drtg":114.4,"elo":1505,"pace":100.6},"away":{"id":1610612758,"abbr":"SAC","name":"Sacramento Kings","net":-13.1,"ortg":105.3,"drtg":118.4,"elo":1330,"pace":100.8},"p":0.839,"margin":11.9,"total":220.3,"sigma":12.2,"p10":-3.8,"p90":27.5,"homeScore":56,"awayScore":38,"period":2,"ingested":true}]
