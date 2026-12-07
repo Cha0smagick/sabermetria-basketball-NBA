@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-07T15:55:09.004Z",
+  "captured_at": "2026-12-07T23:31:42.949Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 6,
@@ -11,15 +11,15 @@
       "start": "2026-12-08T00:00:00Z",
       "homeAbbr": "IND",
       "awayAbbr": "MIA",
-      "mlHome": 1.84,
-      "mlAway": 2,
-      "impliedHome": 0.5208,
-      "spreadHome": -1.5,
-      "spreadHomeOdds": 1.94,
-      "spreadAwayOdds": 1.87,
-      "total": 235.5,
-      "overOdds": 1.88,
-      "underOdds": 1.93
+      "mlHome": 1.58,
+      "mlAway": 2.43,
+      "impliedHome": 0.606,
+      "spreadHome": -3.5,
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.96,
+      "total": 233.5,
+      "overOdds": 1.91,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1030026497,
@@ -28,14 +28,14 @@
       "homeAbbr": "TOR",
       "awayAbbr": "CHA",
       "mlHome": 1.44,
-      "mlAway": 2.88,
-      "impliedHome": 0.6667,
-      "spreadHome": -5.5,
-      "spreadHomeOdds": 1.85,
-      "spreadAwayOdds": 1.96,
-      "total": 209.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "mlAway": 2.9,
+      "impliedHome": 0.6682,
+      "spreadHome": -6.5,
+      "spreadHomeOdds": 1.96,
+      "spreadAwayOdds": 1.85,
+      "total": 207.5,
+      "overOdds": 1.87,
+      "underOdds": 1.94
     },
     {
       "kambiId": 1030026482,
@@ -43,15 +43,15 @@
       "start": "2026-12-08T01:00:00Z",
       "homeAbbr": "NOP",
       "awayAbbr": "GSW",
-      "mlHome": 2.35,
-      "mlAway": 1.62,
-      "impliedHome": 0.4081,
+      "mlHome": 2.3,
+      "mlAway": 1.64,
+      "impliedHome": 0.4162,
       "spreadHome": 3.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.89,
-      "total": 231.5,
-      "overOdds": 1.9,
-      "underOdds": 1.91
+      "spreadHomeOdds": 1.88,
+      "spreadAwayOdds": 1.93,
+      "total": 234.5,
+      "overOdds": 1.92,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1030026493,
@@ -59,15 +59,15 @@
       "start": "2026-12-08T01:00:00Z",
       "homeAbbr": "CHI",
       "awayAbbr": "BKN",
-      "mlHome": 1.6,
-      "mlAway": 2.4,
-      "impliedHome": 0.6,
-      "spreadHome": -3.5,
-      "spreadHomeOdds": 1.87,
-      "spreadAwayOdds": 1.94,
-      "total": 229.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "mlHome": 1.81,
+      "mlAway": 2.05,
+      "impliedHome": 0.5311,
+      "spreadHome": -1.5,
+      "spreadHomeOdds": 1.9,
+      "spreadAwayOdds": 1.9,
+      "total": 225.5,
+      "overOdds": 1.9,
+      "underOdds": 1.91
     },
     {
       "kambiId": 1030117818,
@@ -79,11 +79,11 @@
       "mlAway": 1.57,
       "impliedHome": 0.3877,
       "spreadHome": 4.5,
-      "spreadHomeOdds": 1.86,
-      "spreadAwayOdds": 1.94,
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.96,
       "total": 214.5,
-      "overOdds": 1.91,
-      "underOdds": 1.9
+      "overOdds": 1.88,
+      "underOdds": 1.93
     },
     {
       "kambiId": 1030118493,
@@ -91,15 +91,15 @@
       "start": "2026-12-09T02:30:00Z",
       "homeAbbr": "MEM",
       "awayAbbr": "SAS",
-      "mlHome": 3.3,
-      "mlAway": 1.36,
-      "impliedHome": 0.2918,
-      "spreadHome": 7.5,
+      "mlHome": 3.75,
+      "mlAway": 1.29,
+      "impliedHome": 0.256,
+      "spreadHome": 8.5,
       "spreadHomeOdds": 1.91,
       "spreadAwayOdds": 1.89,
-      "total": 220.5,
-      "overOdds": 1.93,
-      "underOdds": 1.88
+      "total": 218.5,
+      "overOdds": 1.91,
+      "underOdds": 1.9
     }
   ]
 }
