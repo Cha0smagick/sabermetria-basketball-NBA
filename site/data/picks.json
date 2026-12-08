@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T04:42:16.574Z",
+  "generated_at": "2026-12-08T07:23:58.859Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -22,15 +22,15 @@
       "awayAbbr": "SAS",
       "side": "home",
       "sideAbbr": "MEM",
-      "pModel": 0.438,
-      "pMarket": 0.256,
-      "odds": 3.75,
-      "edge": 18.2,
-      "ev": 64.25,
+      "pModel": 0.439,
+      "pMarket": 0.2495,
+      "odds": 3.85,
+      "edge": 18.95,
+      "ev": 69.02,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
-      "reason": "Discrepancia de 18 pp: probablemente falta información (lesiones, descanso), no valor"
+      "reason": "Discrepancia de 19 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
       "gameId": "0022601229",
@@ -39,15 +39,15 @@
       "awayAbbr": "BOS",
       "side": "home",
       "sideAbbr": "ATL",
-      "pModel": 0.377,
+      "pModel": 0.379,
       "pMarket": 0.3499,
       "odds": 2.75,
-      "edge": 2.71,
-      "ev": 3.68,
+      "edge": 2.91,
+      "ev": 4.23,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.7 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 2.9 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
