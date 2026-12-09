@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T01:58:05.031Z",
+  "generated_at": "2026-12-09T06:21:10.320Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -11,43 +11,26 @@
   },
   "counts": {
     "apostar": 0,
-    "revisar": 2,
-    "no_apostar": 0
+    "revisar": 0,
+    "no_apostar": 1
   },
   "picks": [
     {
-      "gameId": "0022601230",
-      "start": "2026-12-09T02:30:00Z",
-      "homeAbbr": "MEM",
+      "gameId": "0062600001",
+      "start": "2026-12-12T01:00:00Z",
+      "homeAbbr": "BOS",
       "awayAbbr": "SAS",
       "side": "home",
-      "sideAbbr": "MEM",
-      "pModel": 0.439,
-      "pMarket": 0.2351,
-      "odds": 4.1,
-      "edge": 20.39,
-      "ev": 79.99,
+      "sideAbbr": "BOS",
+      "pModel": 0.465,
+      "pMarket": 0.4228,
+      "odds": 2.28,
+      "edge": 4.22,
+      "ev": 6.02,
       "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Cuota 4.10 > 4.00: en longshots el modelo es menos fiable"
-    },
-    {
-      "gameId": "0022601229",
-      "start": "2026-12-09T00:12:00Z",
-      "homeAbbr": "ATL",
-      "awayAbbr": "BOS",
-      "side": "home",
-      "sideAbbr": "ATL",
-      "pModel": 0.379,
-      "pMarket": 0.236,
-      "odds": 3.95,
-      "edge": 14.3,
-      "ev": 49.7,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Discrepancia de 14 pp: probablemente falta información (lesiones, descanso), no valor"
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 4.2 pp: por debajo del umbral de 5 pp"
     }
   ]
 }

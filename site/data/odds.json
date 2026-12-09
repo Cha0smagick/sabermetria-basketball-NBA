@@ -1,41 +1,25 @@
 {
-  "captured_at": "2026-12-09T01:58:05.030Z",
+  "captured_at": "2026-12-09T06:21:10.320Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
-  "events": 2,
-  "matched": 2,
+  "events": 1,
+  "matched": 1,
   "games": [
     {
-      "kambiId": 1030117818,
-      "gameId": "0022601229",
-      "start": "2026-12-09T00:12:00Z",
-      "homeAbbr": "ATL",
-      "awayAbbr": "BOS",
-      "mlHome": 3.95,
-      "mlAway": 1.22,
-      "impliedHome": 0.236,
-      "spreadHome": 6.5,
-      "spreadHomeOdds": 1.81,
-      "spreadAwayOdds": 1.88,
-      "total": 225.5,
-      "overOdds": 1.89,
-      "underOdds": 1.81
-    },
-    {
-      "kambiId": 1030118493,
-      "gameId": "0022601230",
-      "start": "2026-12-09T02:30:00Z",
-      "homeAbbr": "MEM",
+      "kambiId": 1030153085,
+      "gameId": "0062600001",
+      "start": "2026-12-12T01:00:00Z",
+      "homeAbbr": "BOS",
       "awayAbbr": "SAS",
-      "mlHome": 4.1,
-      "mlAway": 1.26,
-      "impliedHome": 0.2351,
-      "spreadHome": 9.5,
-      "spreadHomeOdds": 1.96,
-      "spreadAwayOdds": 1.85,
-      "total": 217.5,
-      "overOdds": 1.92,
-      "underOdds": 1.89
+      "mlHome": 2.28,
+      "mlAway": 1.67,
+      "impliedHome": 0.4228,
+      "spreadHome": 2.5,
+      "spreadHomeOdds": 1.95,
+      "spreadAwayOdds": 1.86,
+      "total": 211.5,
+      "overOdds": 1.87,
+      "underOdds": 1.94
     }
   ]
 }
