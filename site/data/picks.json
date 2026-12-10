@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T00:34:15.799Z",
+  "generated_at": "2026-12-10T05:08:00.876Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -11,8 +11,8 @@
   },
   "counts": {
     "apostar": 3,
-    "revisar": 3,
-    "no_apostar": 5
+    "revisar": 5,
+    "no_apostar": 6
   },
   "picks": [
     {
@@ -23,14 +23,31 @@
       "side": "away",
       "sideAbbr": "DET",
       "pModel": 0.572,
-      "pMarket": 0.3689,
-      "odds": 2.6,
-      "edge": 20.31,
-      "ev": 48.72,
+      "pMarket": 0.3663,
+      "odds": 2.63,
+      "edge": 20.57,
+      "ev": 50.44,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
-      "reason": "Discrepancia de 20 pp: probablemente falta información (lesiones, descanso), no valor"
+      "reason": "Discrepancia de 21 pp: probablemente falta información (lesiones, descanso), no valor"
+    },
+    {
+      "gameId": "0022601225",
+      "start": "2026-12-11T03:00:00Z",
+      "homeAbbr": "SAC",
+      "awayAbbr": "MIN",
+      "side": "away",
+      "sideAbbr": "MIN",
+      "pModel": 0.937,
+      "pMarket": 0.7534,
+      "odds": 1.26,
+      "edge": 18.36,
+      "ev": 18.06,
+      "stake": 0,
+      "decision": "revisar",
+      "confidence": "media",
+      "reason": "Discrepancia de 18 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
       "gameId": "0022601228",
@@ -48,6 +65,23 @@
       "decision": "revisar",
       "confidence": "media",
       "reason": "Discrepancia de 17 pp: probablemente falta información (lesiones, descanso), no valor"
+    },
+    {
+      "gameId": "0022601224",
+      "start": "2026-12-11T03:00:00Z",
+      "homeAbbr": "LAL",
+      "awayAbbr": "UTA",
+      "side": "home",
+      "sideAbbr": "LAL",
+      "pModel": 0.823,
+      "pMarket": 0.6729,
+      "odds": 1.41,
+      "edge": 15.01,
+      "ev": 16.04,
+      "stake": 0,
+      "decision": "revisar",
+      "confidence": "media",
+      "reason": "Discrepancia de 15 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
       "gameId": "0022601216",
@@ -84,23 +118,6 @@
       "reason": "Modelo 85.5% vs mercado 75.0%: +10.5 pp"
     },
     {
-      "gameId": "0022601220",
-      "start": "2026-12-11T00:30:00Z",
-      "homeAbbr": "MIA",
-      "awayAbbr": "CLE",
-      "side": "home",
-      "sideAbbr": "MIA",
-      "pModel": 0.588,
-      "pMarket": 0.5197,
-      "odds": 1.83,
-      "edge": 6.83,
-      "ev": 7.6,
-      "stake": 2.29,
-      "decision": "apostar",
-      "confidence": "media",
-      "reason": "Modelo 58.8% vs mercado 52.0%: +6.8 pp"
-    },
-    {
       "gameId": "0022601217",
       "start": "2026-12-11T00:00:00Z",
       "homeAbbr": "ORL",
@@ -118,6 +135,23 @@
       "reason": "Modelo 32.1% vs mercado 25.6%: +6.5 pp"
     },
     {
+      "gameId": "0022601220",
+      "start": "2026-12-11T00:30:00Z",
+      "homeAbbr": "MIA",
+      "awayAbbr": "CLE",
+      "side": "home",
+      "sideAbbr": "MIA",
+      "pModel": 0.588,
+      "pMarket": 0.5249,
+      "odds": 1.81,
+      "edge": 6.31,
+      "ev": 6.43,
+      "stake": 1.98,
+      "decision": "apostar",
+      "confidence": "media",
+      "reason": "Modelo 58.8% vs mercado 52.5%: +6.3 pp"
+    },
+    {
       "gameId": "0022601219",
       "start": "2026-12-11T00:30:00Z",
       "homeAbbr": "BKN",
@@ -125,14 +159,14 @@
       "side": "home",
       "sideAbbr": "BKN",
       "pModel": 0.571,
-      "pMarket": 0.5104,
-      "odds": 1.88,
-      "edge": 6.06,
-      "ev": 7.35,
+      "pMarket": 0.5091,
+      "odds": 1.89,
+      "edge": 6.19,
+      "ev": 7.92,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "media",
-      "reason": "Fuera del límite de 3 picks diarios (ventaja 6.1 pp)"
+      "reason": "Fuera del límite de 3 picks diarios (ventaja 6.2 pp)"
     },
     {
       "gameId": "0062600001",
@@ -184,6 +218,23 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 2.1 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022601223",
+      "start": "2026-12-11T03:00:00Z",
+      "homeAbbr": "GSW",
+      "awayAbbr": "DEN",
+      "side": "home",
+      "sideAbbr": "GSW",
+      "pModel": 0.491,
+      "pMarket": 0.4751,
+      "odds": 2,
+      "edge": 1.59,
+      "ev": -1.8,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 1.6 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022601218",
