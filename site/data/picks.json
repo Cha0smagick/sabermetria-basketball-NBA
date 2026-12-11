@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T10:58:54.903Z",
+  "generated_at": "2026-12-11T11:18:59.454Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -22,15 +22,15 @@
       "awayAbbr": "SAS",
       "side": "home",
       "sideAbbr": "BOS",
-      "pModel": 0.466,
+      "pModel": 0.468,
       "pMarket": 0.4522,
       "odds": 2.12,
-      "edge": 1.38,
-      "ev": -1.21,
+      "edge": 1.58,
+      "ev": -0.78,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.4 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.6 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
