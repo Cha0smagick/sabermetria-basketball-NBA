@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T03:04:46.196Z",
+  "generated_at": "2026-12-12T03:57:31.229Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -108,14 +108,14 @@
       "side": "away",
       "sideAbbr": "NYK",
       "pModel": 0.485,
-      "pMarket": 0.4447,
-      "odds": 2.16,
-      "edge": 4.03,
-      "ev": 4.76,
+      "pMarket": 0.4473,
+      "odds": 2.15,
+      "edge": 3.77,
+      "ev": 4.27,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 4.0 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.8 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600348",
@@ -125,14 +125,14 @@
       "side": "home",
       "sideAbbr": "POR",
       "pModel": 0.548,
-      "pMarket": 0.5379,
-      "odds": 1.77,
-      "edge": 1.01,
-      "ev": -3,
+      "pMarket": 0.5326,
+      "odds": 1.79,
+      "edge": 1.54,
+      "ev": -1.91,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.0 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.5 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600343",
