@@ -4,9 +4,25 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { walkForward, metrics } from './backtest.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const fail = async (e) => {
+  const msg = String(e?.stack ?? e);
+  await writeFile(
+    join(root, 'site', 'data', 'verification.json'),
+    `${JSON.stringify({ generated_at: new Date().toISOString(), error: msg }, null, 1)}\n`,
+  );
+  console.error('verificación falló:', msg);
+};
+
+let walkForward;
+let metrics;
+try {
+  ({ walkForward, metrics } = await import('./backtest.mjs'));
+} catch (e) {
+  await fail(e);
+  process.exit(0); // el error queda publicado; no se bloquea el despliegue
+}
 const load = async (p) => JSON.parse(await readFile(join(root, p), 'utf8'));
 const tryLoad = async (p) => {
   try {
@@ -93,10 +109,5 @@ await writeFile(join(root, 'site', 'data', 'verification.json'), `${JSON.stringi
 console.log(`verification.json: ${seasons.length} temporadas · ${carryover.length} variantes de arrastre · CLV ${clv ? `${clv.picks} picks` : 'sin datos'}`);
 for (const s of seasons) console.log(`  ${s.season}: Brier ${s.brier} · acierto ${(s.accuracy * 100).toFixed(1)}% · σ ${s.sigma} · n=${s.games}`);
 } catch (e) {
-  const msg = String(e?.stack ?? e);
-  await writeFile(
-    join(root, 'site', 'data', 'verification.json'),
-    `${JSON.stringify({ generated_at: new Date().toISOString(), error: msg }, null, 1)}\n`,
-  );
-  console.error('verificación falló:', msg);
+  await fail(e);
 }

@@ -82,6 +82,7 @@ jobs:
       - run: npm run site
       - run: npm run clv || true
       - run: npm run verify
+        continue-on-error: true
       - run: npm run stats
       - run: npm run odds
 
