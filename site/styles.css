@@ -94,7 +94,6 @@ h2:first-child { margin-top: 4px; }
 .card:hover { border-color: #3a4d63; text-decoration: none; transform: translateY(-1px); }
 .card.pred .when { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 8px; }
 .matchup { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-weight: 640; }
-.matchup .prob { font-size: 23px; color: var(--accent); }
 .verdict { margin-top: 6px; font-size: 14px; }
 .verdict b { color: var(--accent); }
 .rowline { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; color: var(--muted); font-size: 13px; }
@@ -192,21 +191,39 @@ code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-
 .market .rowline { font-size: 12px; margin-top: 4px; }
 .market .caution { margin: 8px 0 0; font-size: 11.5px; color: #e9c780; }
 
-.pick {
-  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .4px;
-  padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+/* Decisión: lo primero y lo más grande de cada tarjeta. */
+.rec {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  border-radius: 8px; padding: 8px 11px; margin: 0 0 8px;
+  font-size: 15px; font-weight: 700; letter-spacing: .3px; text-transform: uppercase;
 }
-.pick.ok { background: rgba(70,196,106,.16); color: var(--pos); border: 1px solid rgba(70,196,106,.45); }
-.pick.warn { background: rgba(245,165,36,.14); color: var(--accent); border: 1px solid rgba(245,165,36,.45); }
-.pick.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
-.pickline { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font-size: 12px; color: var(--muted); }
-.pickline b { color: var(--text); }
-.pick-card .verdict { font-size: 15px; }
+.rec.ok { background: rgba(70,196,106,.14); color: var(--pos); border: 1px solid rgba(70,196,106,.45); }
+.rec.warn { background: rgba(245,165,36,.12); color: var(--accent); border: 1px solid rgba(245,165,36,.4); }
+.rec.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); font-weight: 600; }
+.rec b { color: var(--text); }
+
+.bet-card .rec, .card.bet .rec { font-size: 12px; justify-content: center; }
+.bet-team { font-size: 26px; font-weight: 700; margin: 2px 0 6px; }
+.bet-team b { color: var(--accent); }
+
+.teams { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted); }
+.teams b { color: var(--text); }
+.teams .fav { color: var(--text); }
+.teams .fav b { color: var(--accent); font-size: 16px; }
+.pbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin: 7px 0 2px; background: var(--surface-2); }
+.pbar span { display: block; background: #3a4d63; }
+.pbar span.fav { background: var(--accent); }
+
+.hint.caution { color: #e9c780; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 6px; }
+.bet-callout { border-left-color: var(--pos); }
+
+.howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.howto > div { background: var(--surface); padding: 12px 14px; }
+.howto b { display: block; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 4px; }
+.howto p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 
 .top-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-.top-pick { position: relative; border-color: #2e4a37; background: linear-gradient(180deg, #14251b, var(--surface)); }
-.top-pick .rank { position: absolute; top: 8px; right: 14px; font-size: 30px; font-weight: 800; color: rgba(245,165,36,.28); }
-.top-pick .verdict { font-size: 15px; }
 .cmp-table td.metric, .cmp-table th.metric { text-align: center; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; }
 
 .logo { display: inline-block; vertical-align: -3px; margin-right: 3px; }

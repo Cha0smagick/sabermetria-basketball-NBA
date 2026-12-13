@@ -3,11 +3,13 @@ const app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n1 = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(1) : '—');
 const pct = (v, d = 0) => `${(Number(v) * 100).toFixed(d)}%`;
+const pc0 = (v) => Math.round(Number(v) * 100);
 const fmtDate = (iso, opts = { day: '2-digit', month: 'short' }) =>
   new Date(iso).toLocaleString('es', opts);
 const fmtTime = (iso) =>
   new Date(iso).toLocaleString('es', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 const sign = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+const nick = (t) => t.name.split(' ').slice(-1)[0];
 const link = (href, text, cls = '') => `<a class="${cls}" href="${esc(href)}">${esc(text)}</a>`;
 const logo = (id, size = 18) =>
   `<img class="logo" src="https://cdn.nba.com/logos/nba/${id}/global/L/logo.svg" width="${size}" height="${size}" alt="" loading="lazy">`;
@@ -468,37 +470,51 @@ const picksByGame = () => new Map((DB.picks?.picks ?? []).map((p) => [p.gameId, 
 
 const PICK_LABEL = {
   apostar: ['APOSTAR', 'ok'],
-  revisar: ['REVISAR', 'warn'],
+  revisar: ['NO APOSTAR', 'warn'],
   no_apostar: ['NO APOSTAR', 'muted'],
 };
 
-function pickBadge(pk) {
+// Barra de probabilidad: visitante a la izquierda, local a la derecha.
+function probLine(p) {
+  const homeP = p.p;
+  const awayP = 1 - homeP;
+  const favHome = homeP >= 0.5;
+  return `<div class="teams">
+      <span class="${favHome ? '' : 'fav'}">${esc(p.away.abbr)} <b>${pct(awayP)}</b></span>
+      <span class="${favHome ? 'fav' : ''}"><b>${pct(homeP)}</b> ${esc(p.home.abbr)}</span>
+    </div>
+    <div class="pbar">
+      <span class="${favHome ? '' : 'fav'}" style="width:${(awayP * 100).toFixed(1)}%"></span>
+      <span class="${favHome ? 'fav' : ''}" style="width:${(homeP * 100).toFixed(1)}%"></span>
+    </div>`;
+}
+
+const marketLine = (o) =>
+  o?.impliedHome != null
+    ? `<div class="rowline"><span>Mercado</span><span>${esc(o.awayAbbr)} ${pct(1 - o.impliedHome)} · ${esc(o.homeAbbr)} ${pct(o.impliedHome)}</span></div>`
+    : '';
+
+// La decisión, en una línea. Nada más compite con ella.
+function recLine(pk) {
   if (!pk) return '';
   const [label, cls] = PICK_LABEL[pk.decision];
-  return `<span class="pick ${cls}">${label}</span>`;
+  const bet = pk.decision === 'apostar' ? ` · ${esc(pk.sideAbbr)} @ ${pk.odds}` : '';
+  return `<div class="rec ${cls}">${label}${bet}</div>`;
 }
 
-function pickCard(pk) {
-  return `<a class="card pick-card" href="#/game/${esc(pk.gameId)}">
-    <div class="when">${pickBadge(pk)} <span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span></div>
-    <div class="verdict">${esc(pk.sideAbbr)} @ <b>${pk.odds}</b></div>
-    <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
-    <div class="rowline"><span>Ventaja</span><span class="${sign(pk.edge)}">+${pk.edge} pp</span></div>
-    <div class="rowline"><span>EV / banca</span><span>${pk.ev > 0 ? '+' : ''}${pk.ev}% / ${pk.stake}%</span></div>
-    <p class="hint caution">${esc(pk.reason)}</p>
-  </a>`;
-}
-
-function topPickCard(pk, rank) {
-  return `<a class="card top-pick" href="#/game/${esc(pk.gameId)}">
-    <div class="rank">#${rank}</div>
-    <div class="pickline">${pickBadge(pk)} <span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span></div>
-    <div class="verdict">${esc(pk.sideAbbr)} gana a cuota <b>${pk.odds}</b></div>
-    <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
-    <div class="rowline"><span>Ventaja</span><span class="pos">+${pk.edge} pp</span></div>
-    <div class="rowline"><span>EV</span><span class="pos">+${pk.ev}%</span></div>
-    <div class="rowline"><span>Banca sugerida</span><span>${pk.stake}%</span></div>
-    <p class="hint caution">${esc(pk.reason)}</p>
+function betCard(pk, pred) {
+  const [label, cls] = PICK_LABEL[pk.decision];
+  const fav = pred ? (pred.p >= 0.5 ? pred.home : pred.away) : null;
+  const apostar = pk.decision === 'apostar';
+  return `<a class="card bet" href="#/game/${esc(pk.gameId)}">
+    <div class="rec ${cls}">${label}</div>
+    <div class="bet-team">${apostar ? `${esc(pk.sideAbbr)} <b>${pk.odds}</b>` : `${esc(pk.sideAbbr)} <b>${pc0(pk.pModel)}%</b>`}</div>
+    <div class="rowline"><span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span><span>${esc(fmtTime(pk.start))}</span></div>
+    ${apostar ? '' : `<div class="rowline"><span>Cuota</span><span>${pk.odds}</span></div>`}
+    <div class="rowline"><span>Gana</span><span>${pc0(pk.pModel)} de cada 100</span></div>
+    <div class="rowline"><span>El mercado le da</span><span>${pc0(pk.pMarket)} de cada 100</span></div>
+    <div class="rowline"><span>Ventaja · banca</span><span>+${pk.edge} pp · ${pk.stake}%</span></div>
+    ${fav && fav.abbr !== pk.sideAbbr ? `<div class="rowline"><span>El modelo ve favorito a</span><span>${esc(fav.abbr)} (${pct(pred.p >= 0.5 ? pred.p : 1 - pred.p)})</span></div>` : ''}
   </a>`;
 }
 
@@ -563,7 +579,7 @@ function marketBlock(o, modelP, modelMargin, modelTotal) {
     <div class="market">
       <div class="rowline"><span>Betplay (local / visitante)</span><span>${o.mlHome?.toFixed(2) ?? '—'} · ${o.mlAway?.toFixed(2) ?? '—'}</span></div>
       ${o.impliedHome != null ? `<div class="rowline"><span>Mercado, sin margen</span><span>${pct(o.impliedHome, 1)} local</span></div>` : ''}
-      ${edge != null ? `<div class="rowline"><span>Modelo − mercado</span><span class="${sign(edge)}">${edge > 0 ? '+' : ''}${edge.toFixed(1)} pp</span></div>` : ''}
+      ${edge != null ? `<div class="rowline"><span>Modelo − mercado</span><span class="${sign(edge)}">${esc(o.homeAbbr)} (local) ${edge > 0 ? '+' : ''}${edge.toFixed(1)} pp</span></div>` : ''}
       ${o.spreadHome != null ? `<div class="rowline"><span>Hándicap</span><span>${o.spreadHome > 0 ? '+' : ''}${o.spreadHome} · modelo ${modelMargin > 0 ? '+' : ''}${n1(modelMargin)}</span></div>` : ''}
       ${o.total != null ? `<div class="rowline"><span>Total</span><span>${o.total} · modelo ${n1(modelTotal)}</span></div>` : ''}
       ${edge != null && Math.abs(edge) >= 8
@@ -576,20 +592,18 @@ function homeView() {
   const preds = upcomingNow().slice(0, 16);
   const oddsMap = oddsByGame();
   const picksMap = picksByGame();
+  const predMap = new Map(DB.predictions.map((p) => [p.id, p]));
   const cards = preds
     .map((p) => {
       const fav = p.p >= 0.5 ? p.home : p.away;
-      const prob = Math.max(p.p, 1 - p.p);
       const o = oddsMap.get(p.id);
       const pk = picksMap.get(p.id);
       return `<a class="card pred" href="#/game/${esc(p.id)}">
         <div class="when">${esc(fmtTime(p.date))}</div>
-        <div class="matchup"><span>${logo(p.away.id, 16)} ${esc(p.away.abbr)} @ ${logo(p.home.id, 16)} ${esc(p.home.abbr)}</span><span class="prob">${pct(prob)}</span></div>
-        <div class="verdict">${esc(fav.abbr)} gana por <b>${n1(Math.abs(p.margin))}</b></div>
-        ${pk ? `<div class="pickline">${pickBadge(pk)} <span>${esc(pk.sideAbbr)} @ ${pk.odds} · ${pk.ev > 0 ? '+' : ''}${pk.ev}% EV</span></div>` : ''}
-        <div class="rowline"><span>Total</span><span>${n1(p.total)}</span></div>
-        <div class="rowline"><span>Rango 80 %</span><span>${n1(Math.min(p.p10, p.p90))} a ${n1(Math.max(p.p10, p.p90))}</span></div>
-        ${o ? marketBlock(o, p.p, p.margin, p.total) : ''}
+        ${recLine(pk)}
+        ${probLine(p)}
+        <div class="verdict">Favorito: <b>${esc(nick(fav))}</b> por ${n1(Math.abs(p.margin))}</div>
+        ${marketLine(o)}
       </a>`;
     })
     .join('');
@@ -616,39 +630,53 @@ function homeView() {
     <div><span>ORtg de liga</span><b>${n1(DB.meta.league.ortg)}</b></div>
     <div><span>Mejor Net</span><b>${esc(best?.abbr ?? '—')} ${n1(best?.net ?? 0)}</b></div>
     <div><span>Peor Net</span><b>${esc(worst?.abbr ?? '—')} ${n1(worst?.net ?? 0)}</b></div>
-    <div><span>Brier (Elo)</span><b>${DB.model.elo_walk_forward.brier}</b></div>
+    <div><span>Brier</span><b>${DB.model.walk_forward?.brier ?? DB.model.elo_walk_forward?.brier}</b></div>
   </div>`;
+
+  const bets = (DB.picks?.picks ?? []).filter((p) => p.decision === 'apostar');
+  const today = DB.picks
+    ? bets.length
+      ? `<section>
+          <h2>Hoy: a quién apostar <small>${bets.length} de ${DB.picks.picks.length} partidos con cuota</small></h2>
+          <div class="top-grid">${bets.slice(0, 3).map((pk) => betCard(pk, predMap.get(pk.gameId))).join('')}</div>
+          <p class="hint">Regla mecánica, sin historial validado contra el cierre. Banca máxima ${DB.picks.rule.stake_cap_pct}% por apuesta.</p>
+        </section>`
+      : `<section>
+          <h2>Hoy: a quién apostar</h2>
+          <p class="hint">Ningún partido con cuota supera la ventaja mínima de ${DB.picks.rule.edge_min_pp} pp. <b>Hoy no se apuesta.</b></p>
+        </section>`
+    : '';
+
+  const revisar = (DB.picks?.picks ?? []).filter((p) => p.decision === 'revisar');
 
   return `
     ${hero}
-    ${(() => {
-      const top = (DB.picks?.picks ?? []).filter((p) => p.decision === 'apostar').slice(0, 3);
-      if (!top.length) return '';
-      return `<section>
-        <h2>Top 3 de hoy <small>contra Betplay</small></h2>
-        <div class="top-grid">${top.map((p, i) => topPickCard(p, i + 1)).join('')}</div>
-        <p class="hint">Máximo 3 picks y ${DB.picks.rule.stake_cap_pct}% de banca por pick. No es consejo financiero: es una regla mecánica sin historial validado contra el cierre.</p>
-      </section>`;
-    })()}
-    ${DB.picks
-      ? `<section>
-          <h2>Picks contra Betplay <small>${DB.picks.counts.apostar} apostar · ${DB.picks.counts.revisar} revisar · ${DB.picks.counts.no_apostar} no apostar</small></h2>
-          <div class="grid">${
-            DB.picks.picks.filter((p) => p.decision !== 'no_apostar').slice(0, 8).map(pickCard).join('') ||
-            '<p class="hint">Ningún partido supera el umbral de 5 pp.</p>'
-          }</div>
-          <p class="hint">${esc(DB.picks.rule.note)} Umbral ${DB.picks.rule.edge_min_pp}–${DB.picks.rule.edge_max_pp} pp. Banca máxima ${DB.picks.rule.stake_cap_pct}% por pick.</p>
-        </section>`
-      : ''}
+    ${today}
+    <section>
+      <h2>Cómo leerlo</h2>
+      <div class="howto">
+        <div><b>La línea grande</b><p>A quién apostar y a qué cuota. Si dice NO APOSTAR o SIN CUOTA, no hay ventaja: no juegues.</p></div>
+        <div><b>La barra</b><p>Quién gana según el modelo. Puede ser el rival de tu apuesta: apuestas a que la cuota está mal, no a que ese equipo gane.</p></div>
+        <div><b>Un 59 % falla 41 veces de cada 100</b><p>El modelo no sabe de lesiones, descanso ni alineaciones.</p></div>
+      </div>
+    </section>
     ${DB.live.length
       ? `<section><h2>En vivo <small>${DB.live.length}</small></h2><div class="grid">${DB.live.map(liveCard).join('')}</div></section>`
       : ''}
     <section>
-      <div class="notice">Predicciones del baseline v0 (Elo + eficiencia), con su error. Sin lesiones ni alineaciones: eso las hace menos fiables, no más.</div>
-      <h2>Próximos partidos <small>${upcomingNow().length} en el calendario</small></h2>
+      <h2>Todos los partidos <small>${upcomingNow().length} en el calendario</small></h2>
       <div class="grid">${cards || '<p class="hint">Sin partidos próximos.</p>'}</div>
       <p class="hint">${link('#/games', 'Ver todos los partidos del calendario →')}</p>
     </section>
+    ${
+      revisar.length
+        ? `<section>
+            <h2>Revisar <small>discrepancia anormal con el mercado</small></h2>
+            <p class="hint">El modelo y Betplay no se parecen lo suficiente: normalmente es información que al modelo le falta (lesión, descanso, alineación). No se apuesta sin mirar la noticia antes.</p>
+            <div class="grid">${revisar.map((pk) => betCard(pk, predMap.get(pk.gameId))).join('')}</div>
+          </section>`
+        : ''
+    }
     <section>
       <h2>Ataque vs defensa</h2>
       <p class="hint">Cada punto es un equipo. Arriba a la izquierda es lo bueno: mucho ataque, poca defensa concedida.</p>
@@ -806,7 +834,6 @@ function gameView(id) {
     const homeP = pred.p;
     const awayP = 1 - homeP;
     const fav = homeP >= 0.5 ? pred.home : pred.away;
-    const dog = homeP >= 0.5 ? pred.away : pred.home;
     return `
       <p class="crumbs">${link('#/', '← Inicio')}</p>
       <h2>${esc(pred.away.name)} @ ${esc(pred.home.name)}</h2>
@@ -819,24 +846,36 @@ function gameView(id) {
              <p class="hint">Marcador del CDN de la NBA vía GitHub Actions. La probabilidad "previa" de abajo es la del salto inicial.</p></div>`
         : ''}
       <p class="hint">${esc(fmtTime(pred.date))} · sin lesiones ni alineaciones confirmadas</p>
-      <div class="callout">
-        <div class="verdict-big">${esc(fav.abbr)} gana por <b>${n1(Math.abs(pred.margin))}</b></div>
-        <div class="rowline"><span>Probabilidad ${esc(fav.abbr)}</span><span>${pct(Math.max(homeP, awayP), 1)}</span></div>
-        <div class="rowline"><span>Probabilidad ${esc(dog.abbr)}</span><span>${pct(Math.min(homeP, awayP), 1)}</span></div>
-        <div class="rowline"><span>Total esperado</span><span>${n1(pred.total)}</span></div>
-        <div class="rowline"><span>Margen 80 % (local)</span><span>${n1(pred.p10)} a ${n1(pred.p90)}</span></div>
-      </div>
-      ${marketBlock(oddsByGame().get(pred.id), pred.p, pred.margin, pred.total)}
       ${(() => {
         const pk = picksByGame().get(pred.id);
-        if (!pk) return '';
-        return `<div class="market">
-          <div class="pickline">${pickBadge(pk)} <b>${esc(pk.sideAbbr)} @ ${pk.odds}</b> · confianza ${esc(pk.confidence)}</div>
-          <div class="rowline"><span>Modelo / mercado</span><span>${pct(pk.pModel, 1)} / ${pct(pk.pMarket, 1)}</span></div>
-          <div class="rowline"><span>EV / banca</span><span>${pk.ev > 0 ? '+' : ''}${pk.ev}% / ${pk.stake}%</span></div>
-          <p class="hint caution">${esc(pk.reason)}</p>
+        if (!pk) {
+          return `<div class="callout">
+            <div class="label">A quién apostar</div>
+            <div class="verdict-big">No apostar</div>
+            <p class="hint">Sin cuota de Betplay para este partido, o sin ventaja suficiente sobre el mercado. Abajo está solo el pronóstico.</p>
+          </div>`;
+        }
+        const [label, cls] = PICK_LABEL[pk.decision];
+        const against = pk.sideAbbr !== fav.abbr;
+        return `<div class="callout${cls === 'ok' ? ' bet-callout' : ''}">
+          <div class="label">A quién apostar</div>
+          <div class="rec ${cls}">${label}${pk.decision === 'apostar' ? ` · <b>${esc(pk.sideAbbr)} @ ${pk.odds}</b>` : ''}</div>
+          ${pk.decision === 'apostar' ? '' : `<div class="rowline"><span>Valor detectado en</span><span>${esc(pk.sideAbbr)} @ ${pk.odds}</span></div>`}
+          <div class="rowline"><span>Gana</span><span>${pc0(pk.pModel)} de cada 100</span></div>
+          <div class="rowline"><span>El mercado le da</span><span>${pc0(pk.pMarket)} de cada 100</span></div>
+          <div class="rowline"><span>Ventaja (${esc(pk.sideAbbr)}) · banca</span><span>+${pk.edge} pp · ${pk.stake}%</span></div>
+          ${against ? `<p class="hint caution">Vas contra el pronóstico: el modelo da ${pct(pk.pModel)} a ${esc(pk.sideAbbr)} y ${pct(1 - pk.pModel)} a ${esc(fav.abbr)}.</p>` : ''}
         </div>`;
       })()}
+      <div class="callout">
+        <div class="label">Pronóstico</div>
+        <div class="verdict-big">Favorito: <b>${esc(nick(fav))}</b> por ${n1(Math.abs(pred.margin))}</div>
+        ${probLine(pred)}
+        <div class="rowline"><span>Probabilidad ${esc(fav.abbr)}</span><span>${pct(Math.max(homeP, awayP))}</span></div>
+        <div class="rowline"><span>Total esperado</span><span>${n1(pred.total)}</span></div>
+        <div class="rowline"><span>Margen 80 % (local)</span><span>${n1(pred.p10)} a ${n1(pred.p90)} · negativo = gana ${esc(pred.away.abbr)}</span></div>
+      </div>
+      ${marketBlock(oddsByGame().get(pred.id), pred.p, pred.margin, pred.total)}
       ${teamCompareBlock(pred.home.id, pred.away.id)}
       <h2>Distribución del margen</h2>
       ${normalCurve(pred.margin, pred.sigma)}
@@ -892,7 +931,9 @@ function compareView(params) {
   const eloDiff = a.elo + 100 - b.elo;
   const model = DB.model;
   const eloMargin = model.elo.a + model.elo.b * eloDiff;
-  const effMargin = ((a.net - b.net) * pace) / 100;
+  const shrink = model.blend?.shrink_gp ?? 10;
+  const trust = (t) => t.gp / (t.gp + shrink);
+  const effMargin = ((a.net * trust(a) - b.net * trust(b)) * pace) / 100;
   const margin = 0.5 * eloMargin + 0.5 * effMargin;
   const p = Math.min(0.97, Math.max(0.03, 1 / (1 + Math.exp((-1.7 * margin) / model.sigma_margin))));
   const total = (pace * (a.ortg + b.ortg)) / 100;
@@ -921,9 +962,10 @@ function compareView(params) {
       <label>Visitante <select id="selB">${opts(b.id)}</select></label>
     </div>
     <div class="callout">
-      <div class="verdict-big">${esc(fav.abbr)} gana por <b>${n1(Math.abs(margin))}</b></div>
-      <div class="rowline"><span>Probabilidad ${esc(a.abbr)} (local)</span><span>${pct(p, 1)}</span></div>
-      <div class="rowline"><span>Probabilidad ${esc(b.abbr)}</span><span>${pct(1 - p, 1)}</span></div>
+      <div class="label">Pronóstico</div>
+      <div class="verdict-big">Favorito: <b>${esc(nick(fav))}</b> por ${n1(Math.abs(margin))}</div>
+      <div class="rowline"><span>Probabilidad ${esc(a.abbr)} (local)</span><span>${pct(p)}</span></div>
+      <div class="rowline"><span>Probabilidad ${esc(b.abbr)}</span><span>${pct(1 - p)}</span></div>
       <div class="rowline"><span>Total esperado</span><span>${n1(total)}</span></div>
       <div class="rowline"><span>Rango 80 % del margen</span><span>${n1(margin - 1.2816 * model.sigma_margin)} a ${n1(margin + 1.2816 * model.sigma_margin)}</span></div>
     </div>
@@ -1134,23 +1176,24 @@ function bindPlayers() {
 
 function modelView() {
   const m = DB.model;
+  const wf = m.walk_forward ?? m.elo_walk_forward;
   return `
     <h2>${esc(m.name)}</h2>
     <div class="tiles">
       <div><span>n</span><b>${m.sample}</b></div>
-      <div><span>Brier Elo</span><b>${m.elo_walk_forward.brier}</b></div>
-      <div><span>Acierto Elo</span><b>${pct(m.elo_walk_forward.accuracy, 1)}</b></div>
+      <div><span>Brier</span><b>${wf.brier}</b></div>
+      <div><span>Acierto</span><b>${pct(wf.accuracy, 1)}</b></div>
       <div><span>σ margen</span><b>±${n1(m.sigma_margin)}</b></div>
     </div>
     <p class="hint">${esc(m.blend.formula)}</p>
-    <p class="hint">${esc(m.elo_walk_forward.note)}</p>
+    <p class="hint">${esc(wf.note)}</p>
     <h2>Límites</h2>
     <ul>${m.limitations.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-    <h2>Calibración del Elo (walk-forward)</h2>
+    <h2>Calibración (walk-forward)</h2>
     <p class="hint">Cada punto es un tramo de probabilidad. Si el modelo dice 60 %, el resultado real debería rondar el 60 %. La diagonal es la perfección.</p>
-    ${calibrationChart(m.elo_walk_forward.calibration)}
+    ${calibrationChart(wf.calibration)}
     <h2>Qué significa el rango 80 %</h2>
-    <p class="hint">Si el modelo dice −3,0 ± 12,2, el 80 % de los resultados reales cae entre −18,6 y +12,6. Un favorito claro sigue perdiendo 1 de cada 5 veces.</p>`;
+    <p class="hint">Si el modelo dice −3,0 ± ${n1(m.sigma_margin)}, el 80 % de los resultados reales cae entre ${n1(-3 - 1.2816 * m.sigma_margin)} y ${n1(-3 + 1.2816 * m.sigma_margin)}. Un favorito claro sigue perdiendo 1 de cada 5 veces.</p>`;
 }
 
 function dataView() {
@@ -1282,7 +1325,7 @@ function inGameProb(pregameMargin, home, away, period, clock) {
   const remaining = Math.max(1, total - elapsed);
   const share = remaining / total;
   const mu = pregameMargin * share;
-  const sigma = 12.2 * Math.sqrt(Math.max(0.01, share));
+  const sigma = (DB.model?.sigma_margin ?? 12.2) * Math.sqrt(Math.max(0.01, share));
   const z = (home - away + mu) / sigma;
   return +Math.min(0.99, Math.max(0.01, 1 / (1 + Math.exp(-1.702 * z)))).toFixed(3);
 }
