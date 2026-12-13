@@ -195,8 +195,34 @@ const leagueShots = bucketShots(shots);
 const leagueGrid = new Map(leagueShots.map((c) => [`${Math.round(c.x)},${Math.round(c.y)}`, c]));
 
 
-// ---------------- Elo walk-forward
+// ---------------- Elo walk-forward (con arrastre entre temporadas)
 
+interface HistRow {
+  game_id: string;
+  season_id: string;
+  game_date: Date;
+  home_team_id: number;
+  away_team_id: number;
+  home_score: number;
+  away_score: number;
+}
+
+const seasonStartYear = Number(season.slice(0, 4));
+const histSeasons = [
+  `${seasonStartYear - 2}-${String((seasonStartYear - 1) % 100).padStart(2, '0')}`,
+  `${seasonStartYear - 1}-${String(seasonStartYear % 100).padStart(2, '0')}`,
+  season,
+];
+const history = await sql<HistRow[]>`
+  select game_id, season_id, game_date, home_team_id, away_team_id, home_score, away_score
+  from core.games
+  where state = 'final' and season_type = 'regular'
+    and season_id = any(${histSeasons})
+    and home_score is not null and away_score is not null
+  order by game_date, game_id
+`;
+
+const HIST_REGRESS = 0.5; // cuánto se olvida el Elo al cambiar de temporada
 const R = new Map<number, number>();
 for (const t of teamAgg) R.set(t.team_id, 1500);
 const HOME = 100;
@@ -205,8 +231,16 @@ const SHRINK = 10; // partidos de "cuota" antes de creerse el net rating
 const r = (id: number) => R.get(id) ?? 1500;
 const expected = (diff: number) => 1 / (1 + 10 ** (-diff / 400));
 const samples: { margin: number; eloDiff: number }[] = [];
+let eloStart: Map<number, number> | null = null; // ratings al empezar la temporada actual
+let prevSeasonId: string | null = null;
 
-for (const g of games) {
+for (const g of history) {
+  if (prevSeasonId && g.season_id !== prevSeasonId && HIST_REGRESS > 0) {
+    for (const [id, v] of R) R.set(id, 1500 + (v - 1500) * (1 - HIST_REGRESS));
+  }
+  if (g.season_id === season && !eloStart) eloStart = new Map(R);
+  prevSeasonId = g.season_id;
+
   const diff = r(g.home_team_id) + HOME - r(g.away_team_id);
   const margin = g.home_score - g.away_score;
   const elo = expected(diff);
@@ -253,7 +287,7 @@ const seen: { margin: number; eloDiff: number }[] = [];
 const wf: { margin: number; y: number }[] = [];
 const residuals: number[] = [];
 const eloWalk = new Map<number, number>();
-for (const t of teamAgg) eloWalk.set(t.team_id, 1500);
+for (const t of teamAgg) eloWalk.set(t.team_id, eloStart?.get(t.team_id) ?? 1500);
 
 for (const g of games) {
   const hid = g.home_team_id;
@@ -714,10 +748,16 @@ const meta = {
 };
 
 const model = {
-  name: 'Baseline v1 — Elo + eficiencia con shrink y σ calibrado',
-  version: '0.3.0',
+  name: 'Baseline v2 — Elo arrastrado + eficiencia con shrink',
+  version: '0.4.0',
   sample: wfN,
   elo: { k: K, home: HOME, a: +eloA.toFixed(3), b: +eloB.toFixed(4) },
+  elo_carryover: {
+    seasons: histSeasons,
+    games: history.length,
+    regression_between_seasons: HIST_REGRESS,
+    active: Boolean(eloStart),
+  },
   walk_forward: {
     brier: +(brier / wfN).toFixed(4),
     accuracy: +(correct / wfN).toFixed(4),
@@ -733,7 +773,7 @@ const model = {
   sigma_margin: +sigma.toFixed(1),
   limitations: [
     'Sin lesiones, alineaciones ni descanso.',
-    'Validado en 2024-25 (1.230 partidos) y 2026-27; falta 2025-26.',
+    'Validado en 2024-25, 2025-26 y 2026-27.',
     'Sin comparación contra la línea de cierre: no hay cuotas históricas.',
     'Sin H2H ni ajuste por rival más allá de Net.',
   ],

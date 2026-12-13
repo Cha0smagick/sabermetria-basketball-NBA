@@ -55,6 +55,7 @@ type GameAcc = {
   gameId: string; date: Date; period: number;
   teams: Map<number, TeamAcc>; poss: Map<number, number>; lastOftid: number;
   shots: { team: number; dist: number; lat: number; is3: boolean; made: boolean }[];
+  prevH: number; prevV: number; homeId: number | null; awayId: number | null;
 };
 
 const emptyTeam = (): TeamAcc => ({ pts: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0, ftm: 0, fta: 0, tov: 0 });
@@ -95,10 +96,23 @@ for await (const row of parser as AsyncIterable<Record<string, string>>) {
       poss: new Map(),
       lastOftid: 0,
       shots: [],
+      prevH: 0,
+      prevV: 0,
+      homeId: null,
+      awayId: null,
     };
     games.set(gameId, g);
   }
   g.period = Math.max(g.period, Number(row.PERIOD) || 1);
+  // localía: el marcador acumulado dice a qué lado fue cada punto
+  const hs = Number(row.hs) || 0;
+  const vs = Number(row.vs) || 0;
+  if (Number.isFinite(tid) && tid > 0) {
+    if (hs > g.prevH) g.homeId = tid;
+    if (vs > g.prevV) g.awayId = tid;
+  }
+  g.prevH = hs;
+  g.prevV = vs;
   if (Number.isFinite(tid) && tid > 0) {
     const t = g.teams.get(tid) ?? emptyTeam();
     if (pts > 0) t.pts += pts;
@@ -169,11 +183,11 @@ const teamZone = new Map<string, { att: number; made: number; points: number; xp
 for (const g of games.values()) {
   const ids = [...g.teams.keys()];
   if (ids.length !== 2) continue;
-  const totals = ids.map((id) => ({ id, pts: g.teams.get(id)?.pts ?? 0 }));
-  totals.sort((a, b) => b.pts - a.pts);
-  const home = totals[0];
-  const away = totals[1];
-  if (!home || !away) continue;
+  if (!g.homeId || !g.awayId || g.homeId === g.awayId) continue;
+  // antes se asignaba "local" al que más puntos anotaba: eso rompía la localía
+  // en todos los partidos que ganaba el visitante.
+  const home = { id: g.homeId, pts: g.teams.get(g.homeId)?.pts ?? 0 };
+  const away = { id: g.awayId, pts: g.teams.get(g.awayId)?.pts ?? 0 };
 
   gameRows.push({
     game_id: g.gameId,

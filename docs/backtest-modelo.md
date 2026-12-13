@@ -90,7 +90,7 @@ Con las tres temporadas encadenadas y evaluando **solo 2026-27**, regresando el 
 
 Empezar la temporada con el Elo de las dos anteriores, olvidando la mitad, mejora el acierto **61.3 % → 65.5 %** y el log loss **0.6503 → 0.6332** en 362 partidos. Es la primera mejora medida que viene de añadir datos históricos, y no cuesta ninguna feature nueva: solo alimentar el Elo con los partidos anteriores.
 
-**Pendiente de implementar:** `build-site.ts` calcula el Elo solo con los partidos de la temporada en curso. Para aprovecharlo hay que cargar 2024-25 y 2025-26 en `core.games` y arrancar el Elo con ellos, aplicando la regresión al cambio de temporada.
+**Implementado el 2026-12-13.** `build-site.ts` arranca el Elo con las dos temporadas anteriores y regresa la mitad en cada cambio de temporada (`HIST_REGRESS = 0.5`). Los partidos históricos se cargan con `npm run history:ingest` desde los JSON normalizados, y el workflow los descarga y normaliza antes de construir el sitio. Si la base no tiene el histórico, el modelo arranca a 1500 como antes: degrada, no rompe.
 
 ## Validación en 2024-25 (1.230 partidos)
 

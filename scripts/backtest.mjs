@@ -186,6 +186,14 @@ const metrics = (rows) => {
 };
 
 const fmt = (v, d = 4) => (v == null ? '—' : v.toFixed(d));
+
+export { walkForward, metrics, fitOls, expected, HOME, K };
+
+// El informe solo corre cuando se ejecuta este archivo, no cuando lo importa verify.mjs.
+const isMain = Boolean(process.argv[1]) && fileURLToPath(import.meta.url) === process.argv[1];
+if (!isMain) {
+  // nada: módulo importado
+} else {
 const rows = [];
 
 const variants = sourceArg
@@ -283,4 +291,5 @@ if (sourceArg) {
       console.log(`regresión entre temporadas ${reg.toFixed(2)}: log loss ${fmt(m.logloss)} · Brier ${fmt(m.brier)} · acierto ${fmt(m.acc)}`);
     }
   }
+}
 }

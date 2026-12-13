@@ -46,6 +46,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # el CLV se reconstruye del historial de cuotas en git
 
       - uses: actions/setup-node@v4
         with:
@@ -55,9 +57,31 @@ jobs:
       - run: npm ci
       - run: npm run db:migrate
       - run: npm run backfill
+
+      - name: Descargar histórico (2024-25 y 2025-26)
+        run: |
+          mkdir -p storage/history
+          [ -f storage/history/datanba_2024.csv ] || {
+            [ -f storage/history/datanba_2024.tar.xz ] || curl -sSL -o storage/history/datanba_2024.tar.xz https://github.com/shufinskiy/nba_data/raw/main/datasets/datanba_2024.tar.xz
+            tar -xJf storage/history/datanba_2024.tar.xz -C storage/history
+          }
+          [ -f storage/history/cdnnba_2025.csv ] || {
+            [ -f storage/history/cdnnba_2025.tar.xz ] || curl -sSL -o storage/history/cdnnba_2025.tar.xz https://github.com/shufinskiy/nba_data/raw/main/datasets/cdnnba_2025.tar.xz
+            tar -xJf storage/history/cdnnba_2025.tar.xz -C storage/history
+          }
+          ls -la storage/history
+
+      - name: Normalizar y cargar histórico
+        run: |
+          npm run history:normalize
+          npm run history:normalize:cdn
+          npm run history:ingest
+
       - run: npm run ingest:bios
       - run: npm run validate || true
       - run: npm run site
+      - run: npm run clv || true
+      - run: npm run verify
       - run: npm run stats
       - run: npm run odds
 

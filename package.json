@@ -26,6 +26,7 @@
     "history:normalize": "node scripts/normalize-history.mjs",
     "history:untar": "node scripts/untar-xz.mjs",
     "history:normalize:cdn": "node scripts/normalize-cdn-history.mjs",
+    "history:ingest": "tsx scripts/ingest-history-games.ts",
     "backtest:history:2025": "node scripts/backtest.mjs storage/history/games-2025.json",
     "clv": "node scripts/closing-lines.mjs",
     "refresh": "npm run backfill && npm run ingest:bios && npm run validate && npm run site && npm run stats",

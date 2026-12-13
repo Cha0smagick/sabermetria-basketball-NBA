@@ -2,6 +2,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const app = $('#app');
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n1 = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(1) : '—');
+const n3 = (v) => (Number.isFinite(Number(v)) ? Number(v).toFixed(3) : '—');
 const pct = (v, d = 0) => `${(Number(v) * 100).toFixed(d)}%`;
 const pc0 = (v) => Math.round(Number(v) * 100);
 const fmtDate = (iso, opts = { day: '2-digit', month: 'short' }) =>
@@ -17,7 +18,7 @@ const headshot = (id, width = 150) =>
   `<img class="head" src="https://cdn.nba.com/headshots/nba/latest/260x190/${id}.png" width="${width}" alt="" loading="lazy">`;
 const ZONE_LABEL = { rim: 'Aro', paint: 'Pintura', mid: 'Media distancia', corner3: 'Triple esquina', above3: 'Triple frontal' };
 
-const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null, odds: null, picks: null };
+const DB = { teams: [], games: [], predictions: [], live: [], liveLive: null, players: [], model: null, meta: null, sources: [], leagueShots: [], stats: null, odds: null, picks: null, verification: null };
 const teamById = () => new Map(DB.teams.map((t) => [t.id, t]));
 
 // ------------------------------------------------------------------ charts
@@ -250,15 +251,22 @@ function calibrationChart(cal) {
 
 
 async function loadCore() {
-  const files = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats', 'odds', 'picks'];
+  const required = ['teams', 'games', 'predictions', 'live', 'players', 'model', 'meta', 'sources', 'shots-league', 'stats', 'odds', 'picks'];
+  const optional = ['verification'];
   const entries = await Promise.all(
-    files.map(async (f) => {
+    required.map(async (f) => {
       const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
       if (!r.ok) throw new Error(`${f}.json → ${r.status}`);
       return [f, await r.json()];
     }),
   );
-  for (const [k, v] of entries) DB[k] = v;
+  const extra = await Promise.all(
+    optional.map(async (f) => {
+      const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
+      return [f, r.ok ? await r.json() : null];
+    }),
+  );
+  for (const [k, v] of [...entries, ...extra]) DB[k] = v;
   $('#seasonBadge').textContent = `temporada ${DB.meta.season}`;
   $('#updatedBadge').textContent = `actualizado ${fmtTime(DB.meta.generated_at)}`;
 }
@@ -1174,6 +1182,43 @@ function bindPlayers() {
   }
 }
 
+function verificationBlock() {
+  const v = DB.verification;
+  if (!v) return '';
+  const rows = (v.seasons ?? [])
+    .map(
+      (s) => `<tr>
+      <td>${esc(s.season)}</td><td>${s.games}</td>
+      <td>${n3(s.brier)}</td><td>${pct(s.accuracy, 1)}</td><td>±${n1(s.sigma)}</td>
+      <td>${s.b70 ? `${pct(s.b70.hit)} <small>(${s.b70.n})</small>` : '—'}</td>
+      <td>${s.b80 ? `${pct(s.b80.hit)} <small>(${s.b80.n})</small>` : '—'}</td>
+    </tr>`,
+    )
+    .join('');
+  const carry = (v.carryover ?? [])
+    .map((c) => `<tr><td>${c.regression.toFixed(2)}</td><td>${n3(c.logloss)}</td><td>${n3(c.brier)}</td><td>${pct(c.accuracy, 1)}</td></tr>`)
+    .join('');
+  const clv = v.clv
+    ? `Contra el cierre: ${v.clv.picks} picks, CLV mediano ${v.clv.median} pp, mejor precio ${v.clv.better}/${v.clv.picks}.`
+    : '';
+  return `<h2>Verificación fuera de muestra <small>${esc(fmtTime(v.generated_at))}</small></h2>
+    <p class="hint">Cada temporada se predice antes de cada partido, con coeficientes y σ estimados solo con partidos anteriores. Se recalcula en cada actualización: no está escrito a mano.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Temporada</th><th>Partidos</th><th>Brier</th><th>Acierto</th><th>σ</th><th>≥70 %</th><th>≥80 %</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    ${
+      carry
+        ? `<h2>Arrastre del Elo entre temporadas</h2>
+      <p class="hint">Cuánto se olvida el Elo al cambiar de temporada; se evalúa solo la temporada en curso. ${esc(clv)}</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Regresión</th><th>Log loss</th><th>Brier</th><th>Acierto</th></tr></thead>
+        <tbody>${carry}</tbody>
+      </table></div>`
+        : ''
+    }`;
+}
+
 function modelView() {
   const m = DB.model;
   const wf = m.walk_forward ?? m.elo_walk_forward;
@@ -1192,6 +1237,7 @@ function modelView() {
     <h2>Calibración (walk-forward)</h2>
     <p class="hint">Cada punto es un tramo de probabilidad. Si el modelo dice 60 %, el resultado real debería rondar el 60 %. La diagonal es la perfección.</p>
     ${calibrationChart(wf.calibration)}
+    ${verificationBlock()}
     <h2>Qué significa el rango 80 %</h2>
     <p class="hint">Si el modelo dice −3,0 ± ${n1(m.sigma_margin)}, el 80 % de los resultados reales cae entre ${n1(-3 - 1.2816 * m.sigma_margin)} y ${n1(-3 + 1.2816 * m.sigma_margin)}. Un favorito claro sigue perdiendo 1 de cada 5 veces.</p>`;
 }
