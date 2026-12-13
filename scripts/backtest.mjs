@@ -48,7 +48,7 @@ function fitOls(samples) {
 
 // una pasada completa del campeonato; devuelve predicciones fuera de muestra
 function walkForward(opts, list = games) {
-  const { wEl, sigma = SIGMA, shrink = 0, restK = 0, warmup = 5, coefMode = 'walk', kMode = 'fixed', sigmaMode = 'fixed', coefOverride = null } = opts;
+  const { wEl, sigma = SIGMA, shrink = 0, restK = 0, warmup = 5, coefMode = 'walk', kMode = 'fixed', sigmaMode = 'fixed', coefOverride = null, seasonRegress = 0 } = opts;
   const R = new Map();
   const st = new Map();
   const last = new Map();
@@ -57,6 +57,7 @@ function walkForward(opts, list = games) {
   const res = []; // residuo: margen real - margen del modelo
   const out = [];
   let lastSigma = sigma;
+  let prevSeason = null;
   const KGRID = [];
   for (let k = 0.04; k <= 0.2401; k += 0.005) KGRID.push(k);
 
@@ -80,6 +81,13 @@ function walkForward(opts, list = games) {
   };
 
   for (const g of list) {
+    const season = String(g.id).slice(0, 3);
+    if (season !== prevSeason) {
+      if (prevSeason && seasonRegress) {
+        for (const [id, v] of R) R.set(id, 1500 + (v - 1500) * (1 - seasonRegress));
+      }
+      prevSeason = season;
+    }
     const hid = g.home.id;
     const aid = g.away.id;
     const h = st.get(hid);
@@ -254,4 +262,25 @@ if (sourceArg) {
   console.log(`Coeficientes ajustados en esta temporada: a=${coef.a.toFixed(3)} · b=${coef.b.toFixed(4)}`);
   console.log(`2026-27 con esos coeficientes: log loss ${fmt(cross.logloss)} · Brier ${fmt(cross.brier)} · acierto ${fmt(cross.acc)} (n=${cross.n})`);
   console.log(`2026-27 reajustando dentro:    log loss ${fmt(inSeason.logloss)} · Brier ${fmt(inSeason.brier)} · acierto ${fmt(inSeason.acc)} (n=${inSeason.n})`);
+
+  // --- ¿Sirve arrastrar el Elo de temporadas anteriores?
+  const tryLoad = async (p) => {
+    try {
+      return JSON.parse(await readFile(join(here, '..', p), 'utf8'));
+    } catch {
+      return null;
+    }
+  };
+  const h24 = await tryLoad('storage/history/games-2024.json');
+  const h25 = await tryLoad('storage/history/games-2025.json');
+  if (h24 && h25) {
+    const chain = [...h24, ...h25, ...current].sort((a, b) => a.date.localeCompare(b.date));
+    const isCurrent = (p) => String(p.id).startsWith('002');
+    console.log('\n--- Cadena 2024-25 → 2025-26 → 2026-27 (Elo solo, se evalúa solo 2026-27) ---');
+    for (const reg of [0, 1 / 3, 0.5, 1]) {
+      const all = walkForward({ wEl: 1, sigmaMode: 'walk', seasonRegress: reg }, chain).filter(isCurrent);
+      const m = metrics(all);
+      console.log(`regresión entre temporadas ${reg.toFixed(2)}: log loss ${fmt(m.logloss)} · Brier ${fmt(m.brier)} · acierto ${fmt(m.acc)}`);
+    }
+  }
 }

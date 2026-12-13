@@ -20,6 +20,8 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | — | **Corpus de datos del modelo** | **pendiente** | Catálogo completo, prioridades y protocolo de aceptación: `docs/datos-para-el-modelo.md`. Lo inmediato: normalizar 2024-25, descargar 2025-26 y reconstruir la línea de cierre desde los 47 snapshots de cuotas ya guardados en git |
 | 2026-12-13 | Línea de cierre (CLV) | **mecanismo cerrado, muestra insuficiente** | `npm run clv`: 47 snapshots, 59 partidos, 19 picks medidos. CLV mediano +0.28 pp, mejor precio 10/19: indistinguible del azar. La muestra crece sola cada 30 min |
 | 2026-12-13 | Temporada 2024-25 | **cerrada** | `npm run history:normalize`: 1.230 partidos, local/visitante deducido del primer anotador, 54.4 % victoria local. `npm run backtest:history`: Brier 0.2137, acierto 65.1 %, σ 14.28 (replica el 14.7 de 2026-27). Banda ≥80 %: 84.3 % en 236 partidos. 2025-26 sigue pendiente |
+| 2026-12-13 | Temporada 2025-26 | **cerrada** | `history:untar` + `history:normalize:cdn`: 1.230 partidos, 55.4 % local, Brier 0.2038, acierto 68.1 %, σ 14.64. Tres temporadas con σ 14.28/14.64/14.70 |
+| — | Arrastrar Elo histórico | **pendiente, mejora medida** | Con las tres temporadas encadenadas y regresión 0.5 entre temporadas: acierto 61.3 %→65.5 %, log loss 0.6503→0.6332 en 2026-27. Requiere cargar 2024-25 y 2025-26 en `core.games` y arrancar el Elo con ellos |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |

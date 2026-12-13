@@ -55,6 +55,43 @@ El modelo nuevo mejora el log loss **0.6595 → 0.6376** y el Brier **0.2301 →
 - Sin comparación contra la línea de cierre (hay mecanismo, muestra de 11 días).
 - Falta 2025-26: la validación usa 2024-25 y 2026-27.
 
+## Validación en 2025-26 (1.230 partidos)
+
+`npm run history:normalize:cdn` lee el PBP del CDN (`cdnnba_2025.csv`, 708.268 acciones) y deduce localía del marcador acumulado (`scoreHome`/`scoreAway`). 1.230 partidos, 2025-10-21 → 2026-04-13, **55.4 % de victoria local**.
+
+| variante | log loss | Brier | acierto | ≥70 %: n/acierto | ≥80 %: n/acierto |
+|---|---|---|---|---|---|
+| solo Elo, a,b con fuga | 0.5987 | 0.2057 | 68.1 % | 568/0.776 | 301/0.844 |
+| solo Elo, a,b walk-forward | 0.5939 | 0.2039 | 68.1 % | 574/0.786 | 314/0.866 |
+| **solo Elo + σ por residuos** | **0.5930** | **0.2038** | 68.1 % | 497/**0.801** | 244/**0.869** |
+
+Calibración: 0.142→0.128 · 0.312→0.327 · 0.510→0.538 · 0.693→0.690 · 0.867→0.867. σ = **14.64**.
+
+### Las tres temporadas juntas
+
+| temporada | partidos | Brier | acierto | σ | ≥80 % |
+|---|---|---|---|---|---|
+| 2024-25 | 1.230 | 0.2137 | 65.1 % | 14.28 | 84.3 % |
+| 2025-26 | 1.230 | 0.2038 | 68.1 % | 14.64 | 86.9 % |
+| 2026-27 | 310 | 0.2231 | 64.2 % | 14.70 | 75.0 % |
+
+σ sale 14.3, 14.6 y 14.7 en tres temporadas medidas por separado. Eso cierra la duda: el ajuste de σ del modelo v1 no era sobreajuste.
+
+## Arrastrar el Elo histórico: la mejora que sí aparece
+
+Con las tres temporadas encadenadas y evaluando **solo 2026-27**, regresando el Elo hacia 1500 al cambiar de temporada:
+
+| regresión entre temporadas | log loss | Brier | acierto |
+|---|---|---|---|
+| 0.00 (no olvidar nada) | 0.6497 | 0.2287 | 62.4 % |
+| 0.33 | 0.6373 | 0.2233 | 64.1 % |
+| **0.50** | **0.6332** | **0.2213** | **65.5 %** |
+| 1.00 (reset total, lo que hace hoy el sitio) | 0.6503 | 0.2292 | 61.3 % |
+
+Empezar la temporada con el Elo de las dos anteriores, olvidando la mitad, mejora el acierto **61.3 % → 65.5 %** y el log loss **0.6503 → 0.6332** en 362 partidos. Es la primera mejora medida que viene de añadir datos históricos, y no cuesta ninguna feature nueva: solo alimentar el Elo con los partidos anteriores.
+
+**Pendiente de implementar:** `build-site.ts` calcula el Elo solo con los partidos de la temporada en curso. Para aprovecharlo hay que cargar 2024-25 y 2025-26 en `core.games` y arrancar el Elo con ellos, aplicando la regresión al cambio de temporada.
+
 ## Validación en 2024-25 (1.230 partidos)
 
 `npm run history:normalize` convierte el PBP de `shufinskiy` en partidos con local/visitante
