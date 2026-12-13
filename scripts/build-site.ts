@@ -201,42 +201,127 @@ const R = new Map<number, number>();
 for (const t of teamAgg) R.set(t.team_id, 1500);
 const HOME = 100;
 const K = 20;
+const SHRINK = 10; // partidos de "cuota" antes de creerse el net rating
 const r = (id: number) => R.get(id) ?? 1500;
 const expected = (diff: number) => 1 / (1 + 10 ** (-diff / 400));
-const samples: { margin: number; eloDiff: number; p: number }[] = [];
+const samples: { margin: number; eloDiff: number }[] = [];
 
 for (const g of games) {
   const diff = r(g.home_team_id) + HOME - r(g.away_team_id);
   const margin = g.home_score - g.away_score;
   const elo = expected(diff);
-  samples.push({ margin, eloDiff: diff, p: elo });
+  samples.push({ margin, eloDiff: diff });
   const mov = ((Math.abs(margin) + 3) ** 0.8) / (7.5 + 0.006 * diff);
   const s = margin > 0 ? 1 : 0;
   R.set(g.home_team_id, r(g.home_team_id) + K * mov * (s - elo));
   R.set(g.away_team_id, r(g.away_team_id) - K * mov * (s - elo));
 }
 
-const n = samples.length;
-const mx = samples.reduce((s, e) => s + e.eloDiff, 0) / n;
-const my = samples.reduce((s, e) => s + e.margin, 0) / n;
-const cov = samples.reduce((s, e) => s + (e.eloDiff - mx) * (e.margin - my), 0);
-const vax = samples.reduce((s, e) => s + (e.eloDiff - mx) ** 2, 0);
-const eloB = vax ? cov / vax : 0.035;
-const eloA = my - eloB * mx;
+const ols = (arr: { margin: number; eloDiff: number }[]) => {
+  const m = arr.length;
+  if (m < 20) return { a: 0, b: 0.035 };
+  const mx = arr.reduce((s, e) => s + e.eloDiff, 0) / m;
+  const my = arr.reduce((s, e) => s + e.margin, 0) / m;
+  let cov = 0;
+  let vax = 0;
+  for (const e of arr) {
+    cov += (e.eloDiff - mx) * (e.margin - my);
+    vax += (e.eloDiff - mx) ** 2;
+  }
+  const b = vax ? cov / vax : 0.035;
+  return { a: my - b * mx, b };
+};
+
+const eloFit = ols(samples);
+const eloB = eloFit.b;
+const eloA = eloFit.a;
+
+// Pasada 2: walk-forward del modelo completo (Elo + eficiencia con shrink).
+// Coeficientes, ratings y σ se estiman solo con partidos anteriores: sin fuga.
+const boxGrid = new Map<string, Map<number, BoxRow>>();
+for (const b of boxRows) {
+  let m = boxGrid.get(b.game_id);
+  if (!m) {
+    m = new Map();
+    boxGrid.set(b.game_id, m);
+  }
+  m.set(b.team_id, b);
+}
+interface RunStats { gp: number; pts: number; poss: number; oppPts: number; oppPoss: number }
+const run = new Map<number, RunStats>();
+const seen: { margin: number; eloDiff: number }[] = [];
+const wf: { margin: number; y: number }[] = [];
+const residuals: number[] = [];
+const eloWalk = new Map<number, number>();
+for (const t of teamAgg) eloWalk.set(t.team_id, 1500);
+
+for (const g of games) {
+  const hid = g.home_team_id;
+  const aid = g.away_team_id;
+  const h = run.get(hid);
+  const a = run.get(aid);
+  const diff = (eloWalk.get(hid) ?? 1500) + HOME - (eloWalk.get(aid) ?? 1500);
+
+  if (h && a && h.gp >= 1 && a.gp >= 1) {
+    const coef = ols(seen);
+    const net = (x: RunStats) => (100 * x.pts) / x.poss - (100 * x.oppPts) / x.oppPoss;
+    const trust = (x: RunStats) => x.gp / (x.gp + SHRINK);
+    const pace = (h.poss / h.gp + a.poss / a.gp) / 2;
+    const eff = ((net(h) * trust(h) - net(a) * trust(a)) * pace) / 100;
+    const margin = 0.5 * (coef.a + coef.b * diff) + 0.5 * eff;
+    const real = g.home_score - g.away_score;
+    wf.push({ margin, y: real > 0 ? 1 : 0 });
+    residuals.push(real - margin);
+  }
+  seen.push({ margin: g.home_score - g.away_score, eloDiff: diff });
+  const eloNow = expected(diff);
+  const real = g.home_score - g.away_score;
+  const mov = ((Math.abs(real) + 3) ** 0.8) / (7.5 + 0.006 * diff);
+  const s = real > 0 ? 1 : 0;
+  eloWalk.set(hid, (eloWalk.get(hid) ?? 1500) + K * mov * (s - eloNow));
+  eloWalk.set(aid, (eloWalk.get(aid) ?? 1500) - K * mov * (s - eloNow));
+
+  const box = boxGrid.get(g.game_id);
+  const mine = box?.get(hid);
+  const theirs = box?.get(aid);
+  if (mine && theirs) {
+    for (const [me, you] of [
+      [mine, theirs],
+      [theirs, mine],
+    ] as const) {
+      const cur = run.get(me.team_id) ?? { gp: 0, pts: 0, poss: 0, oppPts: 0, oppPoss: 0 };
+      cur.gp += 1;
+      cur.pts += me.pts;
+      cur.poss += Math.max(1, me.fga + 0.44 * me.fta - me.oreb + me.tov);
+      cur.oppPts += you.pts;
+      cur.oppPoss += Math.max(1, you.fga + 0.44 * you.fta - you.oreb + you.tov);
+      run.set(me.team_id, cur);
+    }
+  }
+}
+
+const sd = (arr: number[]) => {
+  if (arr.length < 2) return 12.2;
+  const m = arr.reduce((s, x) => s + x, 0) / arr.length;
+  return Math.sqrt(arr.reduce((s, x) => s + (x - m) ** 2, 0) / (arr.length - 1));
+};
+const sigma = Math.max(8, Math.min(20, sd(residuals)));
 
 let brier = 0;
 let correct = 0;
 const bins = Array.from({ length: 10 }, () => ({ n: 0, sumP: 0, sumY: 0 }));
-for (const e of samples) {
-  const p = 1 / (1 + Math.exp((-1.7 * (eloA + eloB * e.eloDiff)) / 12.2));
-  const y = e.margin > 0 ? 1 : 0;
-  brier += (p - y) ** 2;
-  if ((p > 0.5 ? 1 : 0) === y) correct++;
+wf.forEach((e, i) => {
+  // σ walk-forward: solo con residuos anteriores. Evita ajustar la confianza a posteriori.
+  const s = i >= 30 ? Math.max(8, Math.min(20, sd(residuals.slice(0, i)))) : 12.2;
+  const p = Math.max(0.03, Math.min(0.97, 1 / (1 + Math.exp((-1.7 * e.margin) / s))));
+  brier += (p - e.y) ** 2;
+  if ((p > 0.5 ? 1 : 0) === e.y) correct++;
   const b = bins[Math.min(9, Math.floor(p * 10))]!;
   b.n++;
   b.sumP += p;
-  b.sumY += y;
-}
+  b.sumY += e.y;
+});
+const wfN = wf.length;
 const calibration = bins
   .filter((b) => b.n > 0)
   .map((b) => ({ p: +(b.sumP / b.n).toFixed(3), obs: +(b.sumY / b.n).toFixed(3), n: b.n }));
@@ -398,7 +483,6 @@ const schedule = await sql<{ body: { leagueSchedule: { gameDates: Array<{ games:
   order by fetched_at desc limit 1
 `;
 
-const sigma = 12.2;
 const scheduleGames = (schedule[0]?.body.leagueSchedule.gameDates ?? []).flatMap((d) => d.games);
 const upcoming = scheduleGames
   .filter((g) => g.gameStatus === 1)
@@ -421,7 +505,8 @@ const predict = (g: SchedGame) => {
   const eloDiff = home.elo + HOME - away.elo;
   const eloMargin = eloA + eloB * eloDiff;
   const pace = (home.pace + away.pace) / 2;
-  const effMargin = ((home.net - away.net) * pace) / 100;
+  const trust = (gp: number) => gp / (gp + SHRINK);
+  const effMargin = ((home.net * trust(home.gp) - away.net * trust(away.gp)) * pace) / 100;
   const margin = 0.5 * eloMargin + 0.5 * effMargin;
   const p = Math.min(0.97, Math.max(0.03, 1 / (1 + Math.exp((-1.7 * margin) / sigma))));
   return {
@@ -629,22 +714,27 @@ const meta = {
 };
 
 const model = {
-  name: 'Baseline v0 — Elo + eficiencia',
-  version: '0.2.0',
-  sample: n,
+  name: 'Baseline v1 — Elo + eficiencia con shrink y σ calibrado',
+  version: '0.3.0',
+  sample: wfN,
   elo: { k: K, home: HOME, a: +eloA.toFixed(3), b: +eloB.toFixed(4) },
-  elo_walk_forward: {
-    brier: +(brier / n).toFixed(4),
-    accuracy: +(correct / n).toFixed(4),
-    note: 'Cada partido se predice antes de actualizar el Elo.',
+  walk_forward: {
+    brier: +(brier / wfN).toFixed(4),
+    accuracy: +(correct / wfN).toFixed(4),
+    note: 'Sin fuga: coeficientes, ratings y σ se estiman solo con partidos anteriores.',
     calibration,
   },
-  blend: { weight_elo: 0.5, weight_efficiency: 0.5, formula: 'margen = 0.5·Elo + 0.5·(Net·pace/100)' },
-  sigma_margin: sigma,
+  blend: {
+    weight_elo: 0.5,
+    weight_efficiency: 0.5,
+    shrink_gp: SHRINK,
+    formula: 'margen = 0.5·Elo + 0.5·(Net·pace/100), Net ponderado por gp/(gp+10)',
+  },
+  sigma_margin: +sigma.toFixed(1),
   limitations: [
     'Sin lesiones, alineaciones ni descanso.',
-    'Sin backtest propio del blend: solo el Elo está validado walk-forward.',
-    'σ fijo (12,2) hasta calibrar por modelo.',
+    'Una sola temporada de validación: el intervalo del acierto es ±5 pp.',
+    'Sin comparación contra la línea de cierre: no hay cuotas históricas.',
     'Sin H2H ni ajuste por rival más allá de Net.',
   ],
 };
@@ -716,5 +806,5 @@ console.log(
   `site/data: ${teams.length} equipos · ${playerRows.length} jugadores · ` +
     `${predictions.length} predicciones · ${gameRows.length} partidos · ${shotRows.length} tiros · temporada ${season}`,
 );
-console.log(`Elo walk-forward: Brier ${(brier / n).toFixed(4)} · acierto ${(100 * correct / n).toFixed(1)}% · n=${n}`);
+console.log(`Walk-forward: Brier ${(brier / wfN).toFixed(4)} · acierto ${((100 * correct) / wfN).toFixed(1)}% · n=${wfN} · σ=${sigma.toFixed(1)}`);
 await closeDb();
