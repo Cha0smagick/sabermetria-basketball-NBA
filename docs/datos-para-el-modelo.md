@@ -51,9 +51,27 @@ Un dato entra si, y solo si:
 
 1. **Normalizar 2024-25** (`storage/history/datanba_2024.csv`) → box por equipo y partido en `core.games` + `core.team_box`.
 2. **Descargar y normalizar 2025-26**.
-3. **Reconstruir la línea de cierre** desde el historial de git y medir CLV del modelo actual. Esto dice si el modelo vale algo contra el mercado, antes de añadir una sola feature.
+3. ~~Reconstruir la línea de cierre desde el historial de git y medir CLV.~~ **Hecho el 2026-12-13** (`npm run clv`): ver sección F.
 4. **Lesiones y alineaciones**: la feature con más ganancia. Empezar guardando snapshots fechados, sin usarlos aún.
 5. **RAPM desde el PBP** y **viaje/altitud** con la muestra grande ya disponible.
 6. Revisar con datos lo que hoy es ruido: peso del blend, descanso, y la banda de picks de 5–12 pp.
 
 Sin los pasos 1–3, cualquier feature nueva se valida con 310 partidos y ±5.6 pp: no se distingue una mejora real de la suerte.
+
+## F. Línea de cierre: primer resultado
+
+`npm run clv` recorre el historial de git de `site/data/odds.json` (47 snapshots, 2026-12-02 → 2026-12-13), reconstruye el precio de cierre por partido y compara con el primer precio al que el tablero dijo "APOSTAR". Salida completa en `docs/closing-lines.json`.
+
+| Dato | Valor |
+|---|---|
+| Partidos con cuota previa al salto | 59 |
+| Separación mediana última cuota ↔ salto | 3.7 h |
+| Movimiento medio de la línea | −0.4 pp |
+| Picks comparados contra el cierre | 19 |
+| CLV medio | +1.09 pp |
+| CLV mediano | +0.28 pp |
+| Mejor precio que el cierre | 10 de 19 |
+
+**Lectura honesta:** 10 de 19 es indistinguible de una moneda al aire. Con 11 días de cuotas no hay evidencia de que la regla de picks bata al mercado, ni de lo contrario. Lo que sí queda es el mecanismo: cada snapshot se commitea, así que la muestra crece sola y en dos o tres meses esta tabla será concluyente.
+
+Advertencia sobre la medición: el "cierre" es la última cuota disponible (mediana 3.7 h antes del salto), no el cierre real de Betplay. Cuando se acumulen snapshots más cercanos al inicio, la cifra se afinará.

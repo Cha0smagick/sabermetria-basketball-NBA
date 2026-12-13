@@ -22,6 +22,7 @@
     "stats": "tsx scripts/build-stats.ts",
     "odds": "tsx scripts/fetch-odds.ts",
     "backtest": "node scripts/backtest.mjs",
+    "clv": "node scripts/closing-lines.mjs",
     "refresh": "npm run backfill && npm run ingest:bios && npm run validate && npm run site && npm run stats",
     "openapi": "tsx scripts/openapi.ts",
     "check:openapi": "tsx scripts/check-openapi.ts",
