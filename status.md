@@ -23,6 +23,7 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-13 | Temporada 2025-26 | **cerrada** | `history:untar` + `history:normalize:cdn`: 1.230 partidos, 55.4 % local, Brier 0.2038, acierto 68.1 %, σ 14.64. Tres temporadas con σ 14.28/14.64/14.70 |
 | — | Arrastrar Elo histórico | **cerrado** | `build-site.ts` arranca el Elo con 2024-25 y 2025-26 y olvida la mitad al cambiar de temporada. Workflow descarga, normaliza y carga el histórico antes de construir. Medido: acierto 61.3 %→65.5 % en 2026-27 |
 | 2026-12-13 | Verificación remota | **cerrada** | `site/data/verification.json` se genera en cada refresh (`npm run verify`) con las 3 temporadas, el barrido de arrastre de Elo y el CLV, y se muestra en `#/model`. Nada se consulta en local |
+| 2026-12-13 | Modelo v2 en producción | **en vivo** | Run 49144255199: descarga + normalización + carga del histórico (2.824 partidos) y build con Elo arrastrado. Publicado: Brier 0.2179, acierto 65.1 %, σ 14.4 (v1: 0.2251 / 63.7 % / 14.7) |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |
