@@ -18,6 +18,7 @@ const tryLoad = async (p) => {
 const byDate = (a, b) => a.date.localeCompare(b.date);
 const round = (v, d = 4) => (Number.isFinite(v) ? +v.toFixed(d) : null);
 
+try {
 const site = await load('site/data/games.json');
 const current = site
   .filter((g) => String(g.id).startsWith('002') && g.box?.length === 2)
@@ -89,6 +90,13 @@ const out = {
   clv,
 };
 await writeFile(join(root, 'site', 'data', 'verification.json'), `${JSON.stringify(out, null, 1)}\n`);
-
 console.log(`verification.json: ${seasons.length} temporadas · ${carryover.length} variantes de arrastre · CLV ${clv ? `${clv.picks} picks` : 'sin datos'}`);
 for (const s of seasons) console.log(`  ${s.season}: Brier ${s.brier} · acierto ${(s.accuracy * 100).toFixed(1)}% · σ ${s.sigma} · n=${s.games}`);
+} catch (e) {
+  const msg = String(e?.stack ?? e);
+  await writeFile(
+    join(root, 'site', 'data', 'verification.json'),
+    `${JSON.stringify({ generated_at: new Date().toISOString(), error: msg }, null, 1)}\n`,
+  );
+  console.error('verificación falló:', msg);
+}

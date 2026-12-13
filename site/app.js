@@ -1185,6 +1185,11 @@ function bindPlayers() {
 function verificationBlock() {
   const v = DB.verification;
   if (!v) return '';
+  if (v.error) {
+    return `<h2>Verificación fuera de muestra</h2>
+      <div class="notice">La verificación falló al generarse (${esc(fmtTime(v.generated_at))}). Error publicado para poder diagnosticarlo sin acceso a los logs:</div>
+      <pre class="error">${esc(v.error)}</pre>`;
+  }
   const rows = (v.seasons ?? [])
     .map(
       (s) => `<tr>
