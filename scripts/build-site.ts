@@ -733,7 +733,7 @@ const model = {
   sigma_margin: +sigma.toFixed(1),
   limitations: [
     'Sin lesiones, alineaciones ni descanso.',
-    'Una sola temporada de validación: el intervalo del acierto es ±5 pp.',
+    'Validado en 2024-25 (1.230 partidos) y 2026-27; falta 2025-26.',
     'Sin comparación contra la línea de cierre: no hay cuotas históricas.',
     'Sin H2H ni ajuste por rival más allá de Net.',
   ],

@@ -52,8 +52,30 @@ El modelo nuevo mejora el log loss **0.6595 → 0.6376** y el Brier **0.2301 →
 ## Límites declarados
 
 - Sin lesiones, alineaciones, viajes ni back-to-backs reales.
-- Sin comparación contra la línea de cierre: solo hay cuotas de los partidos actuales, no históricas.
-- Una sola temporada; sin validación cruzada entre temporadas.
+- Sin comparación contra la línea de cierre (hay mecanismo, muestra de 11 días).
+- Falta 2025-26: la validación usa 2024-25 y 2026-27.
+
+## Validación en 2024-25 (1.230 partidos)
+
+`npm run history:normalize` convierte el PBP de `shufinskiy` en partidos con local/visitante
+(el CSV no trae esa columna: se deduce del primer evento que anota) y `npm run backtest:history`
+lo evalúa. El archivo no trae box, así que se valida **solo Elo**.
+
+| variante | log loss | Brier | acierto | ≥70 %: n/acierto | ≥80 %: n/acierto |
+|---|---|---|---|---|---|
+| solo Elo, a,b con fuga | 0.6201 | 0.2149 | 65.5 % | 530/0.758 | 304/0.806 |
+| solo Elo, a,b walk-forward | 0.6191 | 0.2153 | 65.1 % | 575/0.757 | 319/0.809 |
+| **solo Elo + σ por residuos** | **0.6145** | **0.2137** | 65.1 % | 510/0.773 | 236/**0.843** |
+
+Calibración: 0.141→0.175 · 0.309→0.337 · 0.507→0.525 · 0.695→0.660 · 0.866→0.853.
+σ estimado: **14.28** (en 2026-27 fue 14.7).
+
+Lo importante:
+
+1. **La calibración replica.** σ=14.3 en una temporada y 14.7 en otra, calculado por separado. El ajuste del modelo v1 no era sobreajuste a 310 partidos.
+2. **El acierto replica**: 65.1 % en 2024-25 vs 64.2 % en 2026-27.
+3. **El 80 % existe y no es casualidad**: cuando el modelo dice ≥80 %, acierta **84.3 % en 236 partidos**. Con 310 partidos esa banda tenía 20 casos; con 1.230 tiene 236.
+4. **Los coeficientes no transfieren enteros.** Ajustados en 2024-25 (a=−3.185, b=0.0470) y aplicados a 2026-27 dan log loss 0.6520; reajustando dentro de la temporada, 0.6410. El acierto es idéntico (62.15 %): cambia la escala del margen, no el orden. Conclusión: **reajustar por temporada es lo correcto**, que es lo que ya hace `build-site.ts`.
 
 ## Lo que toca ahora: temporadas 2024-25 y 2025-26
 

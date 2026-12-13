@@ -49,14 +49,14 @@ Un dato entra si, y solo si:
 
 ## E. Orden de trabajo
 
-1. **Normalizar 2024-25** (`storage/history/datanba_2024.csv`) → box por equipo y partido en `core.games` + `core.team_box`.
-2. **Descargar y normalizar 2025-26**.
+1. ~~**Normalizar 2024-25**~~ **Hecho el 2026-12-13** (`npm run history:normalize`): 1.230 partidos con local/visitante, validados con 54.4 % de victoria local. Resultado del backtest en `docs/backtest-modelo.md`.
+2. **Descargar y normalizar 2025-26**: `datanba` de shufinskiy se acaba en 2024. Para 2025-26 existe `datasets/cdnnba_2025.tar.xz` (19 MB, formato JSON del CDN, que `packages/ingest/cdn-nba.ts` ya sabe parsear) y `nbastatsv3_2025.tar.xz` (9 MB). Requiere descomprimir tar.xz y adaptar el parser, no el normalizador de CSV.
 3. ~~Reconstruir la línea de cierre desde el historial de git y medir CLV.~~ **Hecho el 2026-12-13** (`npm run clv`): ver sección F.
 4. **Lesiones y alineaciones**: la feature con más ganancia. Empezar guardando snapshots fechados, sin usarlos aún.
 5. **RAPM desde el PBP** y **viaje/altitud** con la muestra grande ya disponible.
 6. Revisar con datos lo que hoy es ruido: peso del blend, descanso, y la banda de picks de 5–12 pp.
 
-Sin los pasos 1–3, cualquier feature nueva se valida con 310 partidos y ±5.6 pp: no se distingue una mejora real de la suerte.
+Sin los pasos 2 y 4, cualquier feature nueva se valida con dos temporadas que no incluyen la inmediatamente anterior.
 
 ## F. Línea de cierre: primer resultado
 
