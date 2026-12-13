@@ -54,3 +54,25 @@ El modelo nuevo mejora el log loss **0.6595 → 0.6376** y el Brier **0.2301 →
 - Sin lesiones, alineaciones, viajes ni back-to-backs reales.
 - Sin comparación contra la línea de cierre: solo hay cuotas de los partidos actuales, no históricas.
 - Una sola temporada; sin validación cruzada entre temporadas.
+
+## Lo que toca ahora: temporadas 2024-25 y 2025-26
+
+**Es lo único que desbloquea mejoras reales.** Con 310 partidos el acierto tiene ±5.6 pp de error: cualquier cambio por debajo de eso es ruido y no se puede distinguir de la suerte. Con las dos temporadas anteriores serían ~2.800 partidos, ±1.9 pp, y por primera vez se podría validar **en una temporada y probar en otra**.
+
+Estado de los datos:
+
+| Temporada | Fuente | Estado |
+|---|---|---|
+| 2024-25 | `shufinskiy/nba_data` (Apache-2.0) | Descargado: `storage/history/datanba_2024.csv`, 94 MB de **play-by-play**, 11 MB comprimido. Faltan puntos, posesiones, OREB y TOV por equipo y partido: **falta el normalizador** (columnas distintas al JSON del CDN). |
+| 2025-26 | misma fuente | **Sin descargar**. |
+| 2026-27 | CDN de la NBA | En producción, es la que se usa hoy. |
+
+Trabajo, en orden:
+
+1. Normalizar `datanba_2024.csv` (PBP → box por equipo y partido) y cargarlo en `core.games` + `core.team_box` con `season_id`.
+2. Descargar y normalizar 2025-26 igual.
+3. Quitar el filtro `id.startsWith('002')` de `scripts/backtest.mjs` y aceptar un rango de temporadas.
+4. Pasar el backtest por temporada: ajustar en 2024-25, comprobar en 2025-26. Solo lo que sobreviva a ese salto merece entrar al modelo.
+5. Con la muestra grande, revisar lo que hoy no se puede juzgar: peso del blend, descanso/back-to-backs, y la regla de picks de 5–12 pp.
+
+Sin el paso 1, cualquier "mejora" del modelo es fe.

@@ -16,6 +16,7 @@ Actualizar al cerrar cada fase. No al final del proyecto.
 | 2026-12-01 | Todo online | **cerrado** | Sin tareas locales: `refresh.yml` (Postgres efímero + ingesta + métricas + deploy) corre en GitHub. Verificado: run 46571449400 y 04:03 desplegado |
 | 2026-12-01 | Histórico | **cargado, sin UI** | 1.230 partidos 2024-25 desde shufinskiy (Apache-2.0): box derivado, zonas de tiro y ratings ajustados por rival |
 | 2026-12-13 | Backtest + modelo v1 | **cerrado** | `npm run backtest`: 310 partidos walk-forward. Log loss 0.6595→0.6376, Brier 0.2301→0.2231. σ estimado por residuos (14.8) y shrink del net por gp. Informe: `docs/backtest-modelo.md` |
+| — | **Temporadas 2024-25 y 2025-26** | **pendiente, bloquea mejorar el modelo** | Hoy el backtest usa 310 partidos de una sola temporada (±5.6 pp de acierto). Con 2024-25 (`storage/history/datanba_2024.csv`, 94 MB de PBP, sin normalizador) y 2025-26 (sin descargar) serían ~2.800 partidos: ±1.9 pp y validación cruzada entre temporadas |
 | — | M1 — Backfill 1997→2024 | pendiente | |
 | — | M2 — Métricas base | pendiente | |
 | — | M3 — Métricas avanzadas | pendiente | |
