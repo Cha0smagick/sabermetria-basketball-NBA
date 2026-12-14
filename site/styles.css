@@ -203,6 +203,18 @@ pre.error { background: var(--surface); border: 1px solid var(--line); border-le
 .rec.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); font-weight: 600; }
 .rec b { color: var(--text); }
 
+/* Sello de las apuestas que cumplen las dos condiciones: probabilidad alta y precio. */
+.staff {
+  margin-left: auto;
+  display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .8px;
+  text-transform: uppercase; color: #fff; background: #d92b2b;
+  border: 1px solid #ff6b6b; border-radius: 4px; padding: 2px 7px; white-space: nowrap;
+  animation: staffPulse 1.5s ease-in-out infinite;
+}
+@keyframes staffPulse { 50% { opacity: .35; } }
+.card.bet.is-staff { border-color: #7a2626; box-shadow: 0 0 0 1px rgba(217, 43, 43, .35); }
+@media (prefers-reduced-motion: reduce) { .staff { animation: none; } }
+
 .bet-card .rec, .card.bet .rec { font-size: 12px; justify-content: center; }
 .bet-team { font-size: 26px; font-weight: 700; margin: 2px 0 6px; }
 .bet-team b { color: var(--accent); }

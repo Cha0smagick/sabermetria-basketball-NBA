@@ -482,6 +482,12 @@ const PICK_LABEL = {
   no_apostar: ['NO APOSTAR', 'muted'],
 };
 
+// Staff pick: las dos condiciones que pediste. Probabilidad alta (gana seguido)
+// y precio por encima del break-even (compensa). No es garantía: es un filtro.
+const STAFF_MIN_P = 0.7;
+const isStaff = (pk) => Boolean(pk && pk.decision === 'apostar' && pk.pModel >= STAFF_MIN_P && pk.ev > 0);
+const staffBadge = (pk) => (isStaff(pk) ? '<span class="staff">STAFF PICK</span>' : '');
+
 // Barra de probabilidad: visitante a la izquierda, local a la derecha.
 function probLine(p) {
   const homeP = p.p;
@@ -514,8 +520,8 @@ function betCard(pk, pred) {
   const [label, cls] = PICK_LABEL[pk.decision];
   const fav = pred ? (pred.p >= 0.5 ? pred.home : pred.away) : null;
   const apostar = pk.decision === 'apostar';
-  return `<a class="card bet" href="#/game/${esc(pk.gameId)}">
-    <div class="rec ${cls}">${label}</div>
+  return `<a class="card bet${isStaff(pk) ? ' is-staff' : ''}" href="#/game/${esc(pk.gameId)}">
+    <div class="rec ${cls}">${label}${staffBadge(pk)}</div>
     <div class="bet-team">${apostar ? `${esc(pk.sideAbbr)} <b>${pk.odds}</b>` : `${esc(pk.sideAbbr)} <b>${pc0(pk.pModel)}%</b>`}</div>
     <div class="rowline"><span>${esc(pk.awayAbbr)} @ ${esc(pk.homeAbbr)}</span><span>${esc(fmtTime(pk.start))}</span></div>
     ${apostar ? '' : `<div class="rowline"><span>Cuota</span><span>${pk.odds}</span></div>`}
@@ -642,10 +648,11 @@ function homeView() {
   </div>`;
 
   const bets = (DB.picks?.picks ?? []).filter((p) => p.decision === 'apostar');
+  const staffCount = bets.filter(isStaff).length;
   const today = DB.picks
     ? bets.length
       ? `<section>
-          <h2>Hoy: a quién apostar <small>${bets.length} de ${DB.picks.picks.length} partidos con cuota</small></h2>
+          <h2>Hoy: a quién apostar <small>${bets.length} de ${DB.picks.picks.length} partidos con cuota · ${staffCount} staff pick</small></h2>
           <div class="top-grid">${bets.slice(0, 3).map((pk) => betCard(pk, predMap.get(pk.gameId))).join('')}</div>
           <p class="hint">Regla mecánica, sin historial validado contra el cierre. Banca máxima ${DB.picks.rule.stake_cap_pct}% por apuesta.</p>
         </section>`
@@ -666,14 +673,14 @@ function homeView() {
         <div><b>La línea grande</b><p>A quién apostar y a qué cuota. Si dice NO APOSTAR o SIN CUOTA, no hay ventaja: no juegues.</p></div>
         <div><b>La barra</b><p>Quién gana según el modelo. Puede ser el rival de tu apuesta: apuestas a que la cuota está mal, no a que ese equipo gane.</p></div>
         <div><b>Un 59 % falla 41 veces de cada 100</b><p>El modelo no sabe de lesiones, descanso ni alineaciones.</p></div>
+        <div><b>STAFF PICK</b><p>La apuesta que cumple tus dos condiciones: el modelo le da ≥${Math.round(STAFF_MIN_P * 100)} % (gana seguido) y la cuota paga más de lo que exige (valor esperado positivo). No es una garantía: es un filtro.</p></div>
       </div>
     </section>
     ${DB.live.length
       ? `<section><h2>En vivo <small>${DB.live.length}</small></h2><div class="grid">${DB.live.map(liveCard).join('')}</div></section>`
       : ''}
     <section>
-      <h2>Todos los partidos <small>${upcomingNow().length} en el calendario</small></h2>
-      <div class="grid">${cards || '<p class="hint">Sin partidos próximos.</p>'}</div>
+      <h2>Todos los partidos <small>${upcomingNow().length} en el calendario</small></h2>      <div class="grid">${cards || '<p class="hint">Sin partidos próximos.</p>'}</div>
       <p class="hint">${link('#/games', 'Ver todos los partidos del calendario →')}</p>
     </section>
     ${
@@ -867,7 +874,7 @@ function gameView(id) {
         const against = pk.sideAbbr !== fav.abbr;
         return `<div class="callout${cls === 'ok' ? ' bet-callout' : ''}">
           <div class="label">A quién apostar</div>
-          <div class="rec ${cls}">${label}${pk.decision === 'apostar' ? ` · <b>${esc(pk.sideAbbr)} @ ${pk.odds}</b>` : ''}</div>
+          <div class="rec ${cls}">${label}${pk.decision === 'apostar' ? ` · <b>${esc(pk.sideAbbr)} @ ${pk.odds}</b>` : ''}${staffBadge(pk)}</div>
           ${pk.decision === 'apostar' ? '' : `<div class="rowline"><span>Valor detectado en</span><span>${esc(pk.sideAbbr)} @ ${pk.odds}</span></div>`}
           <div class="rowline"><span>Gana</span><span>${pc0(pk.pModel)} de cada 100</span></div>
           <div class="rowline"><span>El mercado le da</span><span>${pc0(pk.pMarket)} de cada 100</span></div>
