@@ -1,25 +1,25 @@
 {
-  "captured_at": "2026-12-16T04:28:17.020Z",
+  "captured_at": "2026-12-16T04:42:09.295Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 12,
-  "matched": 12,
+  "matched": 11,
   "games": [
     {
       "kambiId": 1028754361,
-      "gameId": "0022600367",
+      "gameId": null,
       "start": "2026-12-16T04:12:00Z",
       "homeAbbr": "POR",
       "awayAbbr": "DEN",
-      "mlHome": 1.83,
-      "mlAway": 1.92,
-      "impliedHome": 0.512,
+      "mlHome": 1.91,
+      "mlAway": 1.84,
+      "impliedHome": 0.4907,
       "spreadHome": 0.5,
-      "spreadHomeOdds": 1.8,
-      "spreadAwayOdds": 1.9,
-      "total": 229.5,
-      "overOdds": 1.86,
-      "underOdds": 1.83
+      "spreadHomeOdds": 1.88,
+      "spreadAwayOdds": 1.81,
+      "total": 226.5,
+      "overOdds": 1.83,
+      "underOdds": 1.86
     },
     {
       "kambiId": 1028754369,
@@ -124,14 +124,14 @@
       "homeAbbr": "MEM",
       "awayAbbr": "MIA",
       "mlHome": 2.14,
-      "mlAway": 1.72,
-      "impliedHome": 0.4456,
-      "spreadHome": 1.5,
-      "spreadHomeOdds": 2,
-      "spreadAwayOdds": 1.81,
+      "mlAway": 1.71,
+      "impliedHome": 0.4442,
+      "spreadHome": 2.5,
+      "spreadHomeOdds": 1.88,
+      "spreadAwayOdds": 1.92,
       "total": 228.5,
       "overOdds": 1.91,
-      "underOdds": 1.9
+      "underOdds": 1.89
     },
     {
       "kambiId": 1028754486,

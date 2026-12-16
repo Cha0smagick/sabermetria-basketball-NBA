@@ -1,1 +1,1 @@
-[]
+[{"id":"0022600367","date":"2026-12-16T04:00:00Z","home":{"id":1610612757,"abbr":"POR","name":"Portland Trail Blazers","net":2.2,"ortg":111.6,"drtg":109.4,"elo":1543,"pace":102.1},"away":{"id":1610612743,"abbr":"DEN","name":"Denver Nuggets","net":-0.2,"ortg":114.6,"drtg":114.8,"elo":1553,"pace":100.6},"p":0.542,"margin":1.4,"total":229.3,"sigma":14.328118723739767,"p10":-16.9,"p90":19.8,"homeScore":26,"awayScore":23,"period":1,"ingested":true}]
