@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T02:03:11.154Z",
+  "generated_at": "2026-12-17T02:55:14.181Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,11 +10,45 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 1,
-    "revisar": 2,
+    "apostar": 0,
+    "revisar": 3,
     "no_apostar": 0
   },
   "picks": [
+    {
+      "gameId": "0022600380",
+      "start": "2026-12-17T02:47:00Z",
+      "homeAbbr": "MIN",
+      "awayAbbr": "LAL",
+      "side": "home",
+      "sideAbbr": "MIN",
+      "pModel": 0.562,
+      "pMarket": 0.3405,
+      "odds": 2.75,
+      "edge": 22.15,
+      "ev": 54.55,
+      "stake": 0,
+      "decision": "revisar",
+      "confidence": "media",
+      "reason": "Discrepancia de 22 pp: probablemente falta información (lesiones, descanso), no valor"
+    },
+    {
+      "gameId": "0022600382",
+      "start": "2026-12-18T00:00:00Z",
+      "homeAbbr": "PHI",
+      "awayAbbr": "DAL",
+      "side": "away",
+      "sideAbbr": "DAL",
+      "pModel": 0.497,
+      "pMarket": 0.2888,
+      "odds": 3.3,
+      "edge": 20.82,
+      "ev": 64.01,
+      "stake": 0,
+      "decision": "revisar",
+      "confidence": "media",
+      "reason": "Discrepancia de 21 pp: probablemente falta información (lesiones, descanso), no valor"
+    },
     {
       "gameId": "0022600383",
       "start": "2026-12-18T02:00:00Z",
@@ -31,40 +65,6 @@
       "decision": "revisar",
       "confidence": "media",
       "reason": "Discrepancia de 17 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
-    {
-      "gameId": "0022600382",
-      "start": "2026-12-18T00:00:00Z",
-      "homeAbbr": "PHI",
-      "awayAbbr": "DAL",
-      "side": "away",
-      "sideAbbr": "DAL",
-      "pModel": 0.497,
-      "pMarket": 0.3326,
-      "odds": 2.85,
-      "edge": 16.44,
-      "ev": 41.64,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Discrepancia de 16 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
-    {
-      "gameId": "0022600380",
-      "start": "2026-12-17T02:30:00Z",
-      "homeAbbr": "MIN",
-      "awayAbbr": "LAL",
-      "side": "home",
-      "sideAbbr": "MIN",
-      "pModel": 0.562,
-      "pMarket": 0.5026,
-      "odds": 1.91,
-      "edge": 5.94,
-      "ev": 7.34,
-      "stake": 2.02,
-      "decision": "apostar",
-      "confidence": "media",
-      "reason": "Modelo 56.2% vs mercado 50.3%: +5.9 pp"
     }
   ]
 }
