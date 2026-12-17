@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-17T08:59:57.123Z",
+  "captured_at": "2026-12-17T15:39:50.094Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 3,
@@ -12,14 +12,14 @@
       "homeAbbr": "PHI",
       "awayAbbr": "DAL",
       "mlHome": 1.32,
-      "mlAway": 3.5,
-      "impliedHome": 0.7261,
+      "mlAway": 3.55,
+      "impliedHome": 0.729,
       "spreadHome": -7.5,
-      "spreadHomeOdds": 1.88,
-      "spreadAwayOdds": 1.93,
-      "total": 225.5,
-      "overOdds": 1.92,
-      "underOdds": 1.89
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.96,
+      "total": 224.5,
+      "overOdds": 1.87,
+      "underOdds": 1.94
     },
     {
       "kambiId": 1028754458,
@@ -27,14 +27,14 @@
       "start": "2026-12-18T00:00:00Z",
       "homeAbbr": "IND",
       "awayAbbr": "POR",
-      "mlHome": 2.05,
-      "mlAway": 1.81,
-      "impliedHome": 0.4689,
-      "spreadHome": 1.5,
-      "spreadHomeOdds": 1.9,
-      "spreadAwayOdds": 1.91,
+      "mlHome": 2.17,
+      "mlAway": 1.72,
+      "impliedHome": 0.4422,
+      "spreadHome": 2.5,
+      "spreadHomeOdds": 1.89,
+      "spreadAwayOdds": 1.92,
       "total": 227.5,
-      "overOdds": 1.94,
+      "overOdds": 1.93,
       "underOdds": 1.87
     },
     {
@@ -44,14 +44,14 @@
       "homeAbbr": "DEN",
       "awayAbbr": "ATL",
       "mlHome": 1.5,
-      "mlAway": 2.6,
-      "impliedHome": 0.6341,
-      "spreadHome": -4.5,
-      "spreadHomeOdds": 1.86,
-      "spreadAwayOdds": 1.94,
-      "total": 232.5,
-      "overOdds": 1.85,
-      "underOdds": 1.97
+      "mlAway": 2.65,
+      "impliedHome": 0.6386,
+      "spreadHome": -5.5,
+      "spreadHomeOdds": 1.96,
+      "spreadAwayOdds": 1.85,
+      "total": 233.5,
+      "overOdds": 1.89,
+      "underOdds": 1.92
     }
   ]
 }
