@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-18T15:53:08.869Z",
+  "captured_at": "2026-12-18T16:06:31.773Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 12,
@@ -11,14 +11,14 @@
       "start": "2026-12-19T00:00:00Z",
       "homeAbbr": "TOR",
       "awayAbbr": "GSW",
-      "mlHome": 1.93,
-      "mlAway": 1.95,
-      "impliedHome": 0.5026,
+      "mlHome": 1.95,
+      "mlAway": 1.94,
+      "impliedHome": 0.4987,
       "spreadHome": -0.5,
-      "spreadHomeOdds": 1.9,
-      "spreadAwayOdds": 1.91,
+      "spreadHomeOdds": 1.91,
+      "spreadAwayOdds": 1.9,
       "total": 224.5,
-      "overOdds": 1.94,
+      "overOdds": 1.93,
       "underOdds": 1.87
     },
     {
@@ -159,11 +159,11 @@
       "mlAway": 1.38,
       "impliedHome": 0.3013,
       "spreadHome": 7.5,
-      "spreadHomeOdds": 1.88,
-      "spreadAwayOdds": 1.93,
+      "spreadHomeOdds": 1.89,
+      "spreadAwayOdds": 1.92,
       "total": 227.5,
       "overOdds": 1.9,
-      "underOdds": 1.9
+      "underOdds": 1.91
     },
     {
       "kambiId": 1028754415,
