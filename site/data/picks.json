@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T16:06:31.774Z",
+  "generated_at": "2026-12-18T20:12:23.649Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,9 +10,9 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 2,
+    "apostar": 3,
     "revisar": 2,
-    "no_apostar": 8
+    "no_apostar": 7
   },
   "picks": [
     {
@@ -40,14 +40,14 @@
       "side": "away",
       "sideAbbr": "LAC",
       "pModel": 0.313,
-      "pMarket": 0.1834,
-      "odds": 5.3,
-      "edge": 12.96,
-      "ev": 65.89,
+      "pMarket": 0.211,
+      "odds": 4.6,
+      "edge": 10.2,
+      "ev": 43.98,
       "stake": 0,
       "decision": "revisar",
-      "confidence": "media",
-      "reason": "Cuota 5.30 > 4.00: en longshots el modelo es menos fiable"
+      "confidence": "alta",
+      "reason": "Cuota 4.60 > 4.00: en longshots el modelo es menos fiable"
     },
     {
       "gameId": "0022600394",
@@ -57,14 +57,48 @@
       "side": "away",
       "sideAbbr": "SAC",
       "pModel": 0.345,
-      "pMarket": 0.2549,
-      "odds": 3.8,
-      "edge": 9.01,
-      "ev": 31.1,
-      "stake": 2.78,
+      "pMarket": 0.2524,
+      "odds": 3.85,
+      "edge": 9.26,
+      "ev": 32.82,
+      "stake": 2.88,
       "decision": "apostar",
       "confidence": "alta",
-      "reason": "Modelo 34.5% vs mercado 25.5%: +9.0 pp"
+      "reason": "Modelo 34.5% vs mercado 25.2%: +9.3 pp"
+    },
+    {
+      "gameId": "0022600390",
+      "start": "2026-12-19T00:00:00Z",
+      "homeAbbr": "TOR",
+      "awayAbbr": "GSW",
+      "side": "home",
+      "sideAbbr": "TOR",
+      "pModel": 0.522,
+      "pMarket": 0.4527,
+      "odds": 2.14,
+      "edge": 6.93,
+      "ev": 11.71,
+      "stake": 2.57,
+      "decision": "apostar",
+      "confidence": "media",
+      "reason": "Modelo 52.2% vs mercado 45.3%: +6.9 pp"
+    },
+    {
+      "gameId": "0022600384",
+      "start": "2026-12-19T00:00:00Z",
+      "homeAbbr": "CHA",
+      "awayAbbr": "OKC",
+      "side": "away",
+      "sideAbbr": "OKC",
+      "pModel": 0.657,
+      "pMarket": 0.5955,
+      "odds": 1.63,
+      "edge": 6.15,
+      "ev": 7.09,
+      "stake": 2.81,
+      "decision": "apostar",
+      "confidence": "media",
+      "reason": "Modelo 65.7% vs mercado 59.5%: +6.2 pp"
     },
     {
       "gameId": "0022600391",
@@ -78,10 +112,10 @@
       "odds": 2.65,
       "edge": 6.1,
       "ev": 13.15,
-      "stake": 1.99,
-      "decision": "apostar",
+      "stake": 0,
+      "decision": "no_apostar",
       "confidence": "media",
-      "reason": "Modelo 42.7% vs mercado 36.6%: +6.1 pp"
+      "reason": "Fuera del límite de 3 picks diarios (ventaja 6.1 pp)"
     },
     {
       "gameId": "0022600395",
@@ -91,14 +125,14 @@
       "side": "away",
       "sideAbbr": "CHI",
       "pModel": 0.205,
-      "pMarket": 0.1586,
-      "odds": 6.1,
-      "edge": 4.64,
-      "ev": 25.05,
+      "pMarket": 0.162,
+      "odds": 6,
+      "edge": 4.3,
+      "ev": 23,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 4.6 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 4.3 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600388",
@@ -108,48 +142,31 @@
       "side": "away",
       "sideAbbr": "ORL",
       "pModel": 0.645,
-      "pMarket": 0.6078,
-      "odds": 1.6,
-      "edge": 3.72,
-      "ev": 3.2,
+      "pMarket": 0.6108,
+      "odds": 1.58,
+      "edge": 3.42,
+      "ev": 1.91,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 3.7 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.4 pp: por debajo del umbral de 5 pp"
     },
     {
-      "gameId": "0022600384",
-      "start": "2026-12-19T00:00:00Z",
-      "homeAbbr": "CHA",
-      "awayAbbr": "OKC",
+      "gameId": "0022600393",
+      "start": "2026-12-19T01:00:00Z",
+      "homeAbbr": "MIN",
+      "awayAbbr": "LAL",
       "side": "away",
-      "sideAbbr": "OKC",
-      "pModel": 0.657,
-      "pMarket": 0.6204,
-      "odds": 1.56,
-      "edge": 3.66,
-      "ev": 2.49,
+      "sideAbbr": "LAL",
+      "pModel": 0.448,
+      "pMarket": 0.416,
+      "odds": 2.33,
+      "edge": 3.2,
+      "ev": 4.38,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 3.7 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022600390",
-      "start": "2026-12-19T00:00:00Z",
-      "homeAbbr": "TOR",
-      "awayAbbr": "GSW",
-      "side": "home",
-      "sideAbbr": "TOR",
-      "pModel": 0.522,
-      "pMarket": 0.4987,
-      "odds": 1.95,
-      "edge": 2.33,
-      "ev": 1.79,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 2.3 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.2 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600392",
@@ -167,23 +184,6 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 2.2 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022600393",
-      "start": "2026-12-19T01:00:00Z",
-      "homeAbbr": "MIN",
-      "awayAbbr": "LAL",
-      "side": "away",
-      "sideAbbr": "LAL",
-      "pModel": 0.448,
-      "pMarket": 0.4416,
-      "odds": 2.2,
-      "edge": 0.64,
-      "ev": -1.44,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 0.6 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600387",
@@ -210,14 +210,14 @@
       "side": "away",
       "sideAbbr": "NYK",
       "pModel": 0.713,
-      "pMarket": 0.7082,
-      "odds": 1.36,
-      "edge": 0.48,
-      "ev": -3.03,
+      "pMarket": 0.7097,
+      "odds": 1.37,
+      "edge": 0.33,
+      "ev": -2.32,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 0.5 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.3 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
