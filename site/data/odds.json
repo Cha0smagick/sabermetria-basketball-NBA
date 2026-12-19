@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-19T14:46:56.476Z",
+  "captured_at": "2026-12-19T15:21:34.157Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 4,
@@ -64,10 +64,10 @@
       "impliedHome": 0.6471,
       "spreadHome": -5.5,
       "spreadHomeOdds": 1.94,
-      "spreadAwayOdds": 1.86,
+      "spreadAwayOdds": 1.87,
       "total": 233.5,
-      "overOdds": 1.89,
-      "underOdds": 1.92
+      "overOdds": 1.9,
+      "underOdds": 1.91
     }
   ]
 }
