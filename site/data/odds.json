@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-20T05:25:44.264Z",
+  "captured_at": "2026-12-20T10:58:43.274Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 10,
@@ -79,11 +79,11 @@
       "mlAway": 3.5,
       "impliedHome": 0.7246,
       "spreadHome": -7.5,
-      "spreadHomeOdds": 1.87,
-      "spreadAwayOdds": 1.94,
-      "total": 237.5,
-      "overOdds": 1.89,
-      "underOdds": 1.91
+      "spreadHomeOdds": 1.86,
+      "spreadAwayOdds": 1.95,
+      "total": 239.5,
+      "overOdds": 1.88,
+      "underOdds": 1.87
     },
     {
       "kambiId": 1028754354,
@@ -91,15 +91,15 @@
       "start": "2026-12-21T00:00:00Z",
       "homeAbbr": "ATL",
       "awayAbbr": "OKC",
-      "mlHome": 2.18,
-      "mlAway": 1.68,
-      "impliedHome": 0.4352,
-      "spreadHome": 1.5,
-      "spreadHomeOdds": 2.05,
-      "spreadAwayOdds": 1.78,
+      "mlHome": 1.94,
+      "mlAway": 1.86,
+      "impliedHome": 0.4895,
+      "spreadHome": 0.5,
+      "spreadHomeOdds": 1.94,
+      "spreadAwayOdds": 1.86,
       "total": 224.5,
-      "overOdds": 2.04,
-      "underOdds": 1.78
+      "overOdds": 1.89,
+      "underOdds": 1.92
     },
     {
       "kambiId": 1028754367,
@@ -113,9 +113,9 @@
       "spreadHome": 10.5,
       "spreadHomeOdds": 1.86,
       "spreadAwayOdds": 1.95,
-      "total": 225.5,
-      "overOdds": 1.84,
-      "underOdds": 1.91
+      "total": 226.5,
+      "overOdds": 1.91,
+      "underOdds": 1.84
     },
     {
       "kambiId": 1028754360,
@@ -130,8 +130,8 @@
       "spreadHomeOdds": 1.89,
       "spreadAwayOdds": 1.91,
       "total": 229.5,
-      "overOdds": 1.89,
-      "underOdds": 1.92
+      "overOdds": 1.66,
+      "underOdds": 2.23
     },
     {
       "kambiId": 1028754364,
@@ -143,11 +143,11 @@
       "mlAway": 3.35,
       "impliedHome": 0.7158,
       "spreadHome": -7.5,
-      "spreadHomeOdds": 1.92,
-      "spreadAwayOdds": 1.88,
+      "spreadHomeOdds": 1.91,
+      "spreadAwayOdds": 1.89,
       "total": 212.5,
-      "overOdds": 1.93,
-      "underOdds": 1.88
+      "overOdds": 1.81,
+      "underOdds": 2
     },
     {
       "kambiId": 1028754471,
