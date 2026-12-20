@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T15:35:36.847Z",
+  "generated_at": "2026-12-20T15:56:45.410Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -67,23 +67,6 @@
       "reason": "Modelo 42.9% vs mercado 36.9%: +6.0 pp"
     },
     {
-      "gameId": "0022600401",
-      "start": "2026-12-20T20:30:00Z",
-      "homeAbbr": "TOR",
-      "awayAbbr": "HOU",
-      "side": "home",
-      "sideAbbr": "TOR",
-      "pModel": 0.312,
-      "pMarket": 0.2656,
-      "odds": 3.65,
-      "edge": 4.64,
-      "ev": 13.88,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 4.6 pp: por debajo del umbral de 5 pp"
-    },
-    {
       "gameId": "0022600400",
       "start": "2026-12-20T20:00:00Z",
       "homeAbbr": "BKN",
@@ -99,6 +82,23 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 4.6 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600401",
+      "start": "2026-12-20T20:30:00Z",
+      "homeAbbr": "TOR",
+      "awayAbbr": "HOU",
+      "side": "home",
+      "sideAbbr": "TOR",
+      "pModel": 0.312,
+      "pMarket": 0.2725,
+      "odds": 3.55,
+      "edge": 3.95,
+      "ev": 10.76,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 3.9 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600402",
