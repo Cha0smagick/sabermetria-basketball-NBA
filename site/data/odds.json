@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-19T21:49:33.214Z",
+  "captured_at": "2026-12-20T00:14:55.865Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 4,
@@ -8,34 +8,34 @@
     {
       "kambiId": 1028754402,
       "gameId": "0022600396",
-      "start": "2026-12-19T23:00:00Z",
+      "start": "2026-12-19T23:10:00Z",
       "homeAbbr": "CHA",
       "awayAbbr": "POR",
-      "mlHome": 2.43,
-      "mlAway": 1.61,
-      "impliedHome": 0.3985,
-      "spreadHome": 3.5,
-      "spreadHomeOdds": 1.94,
-      "spreadAwayOdds": 1.87,
-      "total": 213.5,
-      "overOdds": 1.9,
-      "underOdds": 1.9
+      "mlHome": 1.52,
+      "mlAway": 2.43,
+      "impliedHome": 0.6152,
+      "spreadHome": -3.5,
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.84,
+      "total": 208.5,
+      "overOdds": 1.83,
+      "underOdds": 1.86
     },
     {
       "kambiId": 1028754399,
       "gameId": "0022600397",
-      "start": "2026-12-20T00:00:00Z",
+      "start": "2026-12-20T00:10:00Z",
       "homeAbbr": "ATL",
       "awayAbbr": "ORL",
       "mlHome": 1.56,
-      "mlAway": 2.55,
-      "impliedHome": 0.6204,
-      "spreadHome": -4.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.89,
-      "total": 217.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "mlAway": 2.33,
+      "impliedHome": 0.599,
+      "spreadHome": -3.5,
+      "spreadHomeOdds": 1.82,
+      "spreadAwayOdds": 1.87,
+      "total": 209.5,
+      "overOdds": 1.85,
+      "underOdds": 1.83
     },
     {
       "kambiId": 1028754396,
@@ -43,15 +43,15 @@
       "start": "2026-12-20T01:00:00Z",
       "homeAbbr": "DAL",
       "awayAbbr": "CHI",
-      "mlHome": 1.43,
-      "mlAway": 3,
-      "impliedHome": 0.6772,
-      "spreadHome": -6.5,
+      "mlHome": 1.49,
+      "mlAway": 2.75,
+      "impliedHome": 0.6486,
+      "spreadHome": -5.5,
       "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.89,
+      "spreadAwayOdds": 1.9,
       "total": 227.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "overOdds": 1.9,
+      "underOdds": 1.9
     },
     {
       "kambiId": 1028754393,
@@ -63,11 +63,11 @@
       "mlAway": 3.2,
       "impliedHome": 0.6987,
       "spreadHome": -6.5,
-      "spreadHomeOdds": 1.89,
-      "spreadAwayOdds": 1.92,
-      "total": 231.5,
-      "overOdds": 1.93,
-      "underOdds": 1.87
+      "spreadHomeOdds": 1.9,
+      "spreadAwayOdds": 1.9,
+      "total": 232.5,
+      "overOdds": 1.89,
+      "underOdds": 1.92
     }
   ]
 }
