@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T17:27:13.465Z",
+  "generated_at": "2026-12-22T20:55:04.144Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,9 +10,9 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 3,
+    "apostar": 1,
     "revisar": 1,
-    "no_apostar": 4
+    "no_apostar": 6
   },
   "picks": [
     {
@@ -23,31 +23,14 @@
       "side": "away",
       "sideAbbr": "TOR",
       "pModel": 0.635,
-      "pMarket": 0.4961,
-      "odds": 1.96,
-      "edge": 13.89,
-      "ev": 24.46,
+      "pMarket": 0.491,
+      "odds": 1.98,
+      "edge": 14.4,
+      "ev": 25.73,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
       "reason": "Discrepancia de 14 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
-    {
-      "gameId": "0022600422",
-      "start": "2026-12-23T03:30:00Z",
-      "homeAbbr": "GSW",
-      "awayAbbr": "DAL",
-      "side": "away",
-      "sideAbbr": "DAL",
-      "pModel": 0.518,
-      "pMarket": 0.4221,
-      "odds": 2.3,
-      "edge": 9.59,
-      "ev": 19.14,
-      "stake": 3,
-      "decision": "apostar",
-      "confidence": "alta",
-      "reason": "Modelo 51.8% vs mercado 42.2%: +9.6 pp"
     },
     {
       "gameId": "0022600010",
@@ -74,31 +57,31 @@
       "side": "away",
       "sideAbbr": "DEN",
       "pModel": 0.543,
-      "pMarket": 0.4844,
-      "odds": 1.98,
-      "edge": 5.86,
-      "ev": 7.51,
-      "stake": 1.92,
-      "decision": "apostar",
-      "confidence": "media",
-      "reason": "Modelo 54.3% vs mercado 48.4%: +5.9 pp"
-    },
-    {
-      "gameId": "0022600421",
-      "start": "2026-12-23T01:00:00Z",
-      "homeAbbr": "OKC",
-      "awayAbbr": "DET",
-      "side": "away",
-      "sideAbbr": "DET",
-      "pModel": 0.508,
-      "pMarket": 0.4629,
-      "odds": 2.1,
-      "edge": 4.51,
-      "ev": 6.68,
+      "pMarket": 0.5104,
+      "odds": 1.88,
+      "edge": 3.26,
+      "ev": 2.08,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 4.5 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.3 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600422",
+      "start": "2026-12-23T03:30:00Z",
+      "homeAbbr": "GSW",
+      "awayAbbr": "DAL",
+      "side": "home",
+      "sideAbbr": "GSW",
+      "pModel": 0.482,
+      "pMarket": 0.4527,
+      "odds": 2.14,
+      "edge": 2.93,
+      "ev": 3.15,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 2.9 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600012",
@@ -116,6 +99,23 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 2.4 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600421",
+      "start": "2026-12-23T01:00:00Z",
+      "homeAbbr": "OKC",
+      "awayAbbr": "DET",
+      "side": "away",
+      "sideAbbr": "DET",
+      "pModel": 0.508,
+      "pMarket": 0.4884,
+      "odds": 1.98,
+      "edge": 1.96,
+      "ev": 0.58,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 2.0 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600013",
