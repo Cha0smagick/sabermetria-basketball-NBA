@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T15:09:54.916Z",
+  "generated_at": "2026-12-22T17:27:13.465Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,9 +10,9 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 2,
+    "apostar": 3,
     "revisar": 1,
-    "no_apostar": 5
+    "no_apostar": 4
   },
   "picks": [
     {
@@ -22,11 +22,11 @@
       "awayAbbr": "TOR",
       "side": "away",
       "sideAbbr": "TOR",
-      "pModel": 0.636,
+      "pModel": 0.635,
       "pMarket": 0.4961,
       "odds": 1.96,
-      "edge": 13.99,
-      "ev": 24.66,
+      "edge": 13.89,
+      "ev": 24.46,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
@@ -56,15 +56,32 @@
       "awayAbbr": "SAS",
       "side": "away",
       "sideAbbr": "SAS",
-      "pModel": 0.647,
-      "pMarket": 0.5527,
-      "odds": 1.74,
-      "edge": 9.43,
-      "ev": 12.58,
-      "stake": 3,
+      "pModel": 0.65,
+      "pMarket": 0.5787,
+      "odds": 1.66,
+      "edge": 7.13,
+      "ev": 7.9,
+      "stake": 2.99,
       "decision": "apostar",
-      "confidence": "alta",
-      "reason": "Modelo 64.7% vs mercado 55.3%: +9.4 pp"
+      "confidence": "media",
+      "reason": "Modelo 65.0% vs mercado 57.9%: +7.1 pp"
+    },
+    {
+      "gameId": "0022600014",
+      "start": "2026-12-26T03:30:00Z",
+      "homeAbbr": "GSW",
+      "awayAbbr": "DEN",
+      "side": "away",
+      "sideAbbr": "DEN",
+      "pModel": 0.543,
+      "pMarket": 0.4844,
+      "odds": 1.98,
+      "edge": 5.86,
+      "ev": 7.51,
+      "stake": 1.92,
+      "decision": "apostar",
+      "confidence": "media",
+      "reason": "Modelo 54.3% vs mercado 48.4%: +5.9 pp"
     },
     {
       "gameId": "0022600421",
@@ -84,38 +101,21 @@
       "reason": "Ventaja de solo 4.5 pp: por debajo del umbral de 5 pp"
     },
     {
-      "gameId": "0022600014",
-      "start": "2026-12-26T03:30:00Z",
-      "homeAbbr": "GSW",
-      "awayAbbr": "DEN",
-      "side": "away",
-      "sideAbbr": "DEN",
-      "pModel": 0.511,
-      "pMarket": 0.4844,
-      "odds": 1.98,
-      "edge": 2.66,
-      "ev": 1.18,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 2.7 pp: por debajo del umbral de 5 pp"
-    },
-    {
       "gameId": "0022600012",
       "start": "2026-12-25T22:00:00Z",
       "homeAbbr": "LAL",
       "awayAbbr": "PHI",
       "side": "away",
       "sideAbbr": "PHI",
-      "pModel": 0.308,
+      "pModel": 0.307,
       "pMarket": 0.2827,
       "odds": 3.4,
-      "edge": 2.53,
-      "ev": 4.72,
+      "edge": 2.43,
+      "ev": 4.38,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.5 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 2.4 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600013",
@@ -124,15 +124,15 @@
       "awayAbbr": "OKC",
       "side": "away",
       "sideAbbr": "OKC",
-      "pModel": 0.4,
+      "pModel": 0.411,
       "pMarket": 0.3921,
       "odds": 2.45,
-      "edge": 0.79,
-      "ev": -2,
+      "edge": 1.89,
+      "ev": 0.7,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 0.8 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.9 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600011",
@@ -141,15 +141,15 @@
       "awayAbbr": "MIA",
       "side": "home",
       "sideAbbr": "BOS",
-      "pModel": 0.685,
+      "pModel": 0.681,
       "pMarket": 0.6787,
       "odds": 1.42,
-      "edge": 0.63,
-      "ev": -2.73,
+      "edge": 0.23,
+      "ev": -3.3,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 0.6 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.2 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
