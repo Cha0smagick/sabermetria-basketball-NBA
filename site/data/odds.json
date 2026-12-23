@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-23T14:29:24.645Z",
+  "captured_at": "2026-12-23T17:02:53.060Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 20,
@@ -11,15 +11,15 @@
       "start": "2026-12-24T00:00:00Z",
       "homeAbbr": "ATL",
       "awayAbbr": "DET",
-      "mlHome": 1.71,
+      "mlHome": 1.72,
       "mlAway": 2.23,
-      "impliedHome": 0.566,
+      "impliedHome": 0.5646,
       "spreadHome": -2.5,
-      "spreadHomeOdds": 1.89,
-      "spreadAwayOdds": 1.92,
-      "total": 219.5,
-      "overOdds": 1.93,
-      "underOdds": 1.87
+      "spreadHomeOdds": 1.91,
+      "spreadAwayOdds": 1.9,
+      "total": 218.5,
+      "overOdds": 1.88,
+      "underOdds": 1.93
     },
     {
       "kambiId": 1028754407,
@@ -31,11 +31,11 @@
       "mlAway": 1.34,
       "impliedHome": 0.274,
       "spreadHome": 7.5,
-      "spreadHomeOdds": 1.95,
-      "spreadAwayOdds": 1.86,
+      "spreadHomeOdds": 1.96,
+      "spreadAwayOdds": 1.85,
       "total": 227.5,
-      "overOdds": 1.89,
-      "underOdds": 1.92
+      "overOdds": 1.9,
+      "underOdds": 1.91
     },
     {
       "kambiId": 1028754406,
@@ -44,14 +44,14 @@
       "homeAbbr": "ORL",
       "awayAbbr": "CHA",
       "mlHome": 1.62,
-      "mlAway": 2.43,
-      "impliedHome": 0.6,
+      "mlAway": 2.4,
+      "impliedHome": 0.597,
       "spreadHome": -3.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.89,
+      "spreadHomeOdds": 1.9,
+      "spreadAwayOdds": 1.91,
       "total": 206.5,
-      "overOdds": 1.89,
-      "underOdds": 1.92
+      "overOdds": 1.9,
+      "underOdds": 1.9
     },
     {
       "kambiId": 1028754300,
@@ -63,11 +63,11 @@
       "mlAway": 1.18,
       "impliedHome": 0.1793,
       "spreadHome": 11.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.9,
+      "spreadHomeOdds": 1.92,
+      "spreadAwayOdds": 1.88,
       "total": 216.5,
-      "overOdds": 1.92,
-      "underOdds": 1.88
+      "overOdds": 1.91,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1028754302,
@@ -81,9 +81,9 @@
       "spreadHome": -8.5,
       "spreadHomeOdds": 1.88,
       "spreadAwayOdds": 1.93,
-      "total": 236.5,
-      "overOdds": 1.91,
-      "underOdds": 1.9
+      "total": 238.5,
+      "overOdds": 1.94,
+      "underOdds": 1.87
     },
     {
       "kambiId": 1028754408,
@@ -91,15 +91,15 @@
       "start": "2026-12-24T00:30:00Z",
       "homeAbbr": "BOS",
       "awayAbbr": "POR",
-      "mlHome": 1.25,
-      "mlAway": 4.35,
-      "impliedHome": 0.7768,
-      "spreadHome": -9.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.9,
+      "mlHome": 1.22,
+      "mlAway": 4.75,
+      "impliedHome": 0.7956,
+      "spreadHome": -10.5,
+      "spreadHomeOdds": 1.93,
+      "spreadAwayOdds": 1.88,
       "total": 216.5,
-      "overOdds": 1.9,
-      "underOdds": 1.91
+      "overOdds": 1.89,
+      "underOdds": 1.92
     },
     {
       "kambiId": 1028754283,
@@ -107,10 +107,10 @@
       "start": "2026-12-24T00:30:00Z",
       "homeAbbr": "NYK",
       "awayAbbr": "UTA",
-      "mlHome": 1.37,
-      "mlAway": 3.35,
-      "impliedHome": 0.7097,
-      "spreadHome": -7.5,
+      "mlHome": 1.43,
+      "mlAway": 3.05,
+      "impliedHome": 0.6808,
+      "spreadHome": -6.5,
       "spreadHomeOdds": 1.96,
       "spreadAwayOdds": 1.85,
       "total": 224.5,
@@ -127,11 +127,11 @@
       "mlAway": 1.43,
       "impliedHome": 0.3228,
       "spreadHome": 6.5,
-      "spreadHomeOdds": 1.89,
-      "spreadAwayOdds": 1.92,
-      "total": 225.5,
-      "overOdds": 1.92,
-      "underOdds": 1.89
+      "spreadHomeOdds": 1.87,
+      "spreadAwayOdds": 1.94,
+      "total": 223.5,
+      "overOdds": 1.88,
+      "underOdds": 1.92
     },
     {
       "kambiId": 1028754290,
@@ -161,9 +161,9 @@
       "spreadHome": -1.5,
       "spreadHomeOdds": 1.95,
       "spreadAwayOdds": 1.85,
-      "total": 227.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "total": 228.5,
+      "overOdds": 1.89,
+      "underOdds": 1.92
     },
     {
       "kambiId": 1028754287,
@@ -172,8 +172,8 @@
       "homeAbbr": "MEM",
       "awayAbbr": "TOR",
       "mlHome": 1.4,
-      "mlAway": 3.2,
-      "impliedHome": 0.6957,
+      "mlAway": 3.15,
+      "impliedHome": 0.6923,
       "spreadHome": -6.5,
       "spreadHomeOdds": 1.91,
       "spreadAwayOdds": 1.89,
@@ -208,10 +208,10 @@
       "impliedHome": 0.6189,
       "spreadHome": -4.5,
       "spreadHomeOdds": 1.94,
-      "spreadAwayOdds": 1.87,
-      "total": 233.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "spreadAwayOdds": 1.86,
+      "total": 232.5,
+      "overOdds": 1.87,
+      "underOdds": 1.94
     },
     {
       "kambiId": 1028754275,
@@ -219,12 +219,12 @@
       "start": "2026-12-24T03:00:00Z",
       "homeAbbr": "SAC",
       "awayAbbr": "DAL",
-      "mlHome": 2.95,
-      "mlAway": 1.45,
-      "impliedHome": 0.3295,
-      "spreadHome": 6.5,
-      "spreadHomeOdds": 1.85,
-      "spreadAwayOdds": 1.96,
+      "mlHome": 3.45,
+      "mlAway": 1.35,
+      "impliedHome": 0.2813,
+      "spreadHome": 7.5,
+      "spreadHomeOdds": 1.93,
+      "spreadAwayOdds": 1.87,
       "total": 227.5,
       "overOdds": 1.91,
       "underOdds": 1.9
@@ -235,15 +235,15 @@
       "start": "2026-12-24T03:30:00Z",
       "homeAbbr": "LAC",
       "awayAbbr": "GSW",
-      "mlHome": 2.5,
-      "mlAway": 1.58,
-      "impliedHome": 0.3873,
+      "mlHome": 2.55,
+      "mlAway": 1.57,
+      "impliedHome": 0.3811,
       "spreadHome": 4.5,
-      "spreadHomeOdds": 1.9,
-      "spreadAwayOdds": 1.9,
-      "total": 226.5,
-      "overOdds": 1.89,
-      "underOdds": 1.92
+      "spreadHomeOdds": 1.92,
+      "spreadAwayOdds": 1.88,
+      "total": 228.5,
+      "overOdds": 1.93,
+      "underOdds": 1.87
     },
     {
       "kambiId": 1028726109,
@@ -257,9 +257,9 @@
       "spreadHome": 3.5,
       "spreadHomeOdds": 1.88,
       "spreadAwayOdds": 1.87,
-      "total": 214.5,
-      "overOdds": 1.86,
-      "underOdds": 1.89
+      "total": 216.5,
+      "overOdds": 1.89,
+      "underOdds": 1.86
     },
     {
       "kambiId": 1028726110,
