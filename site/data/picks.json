@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T20:09:21.227Z",
+  "generated_at": "2026-12-25T00:26:34.208Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -40,31 +40,14 @@
       "side": "away",
       "sideAbbr": "OKC",
       "pModel": 0.405,
-      "pMarket": 0.3602,
+      "pMarket": 0.3571,
       "odds": 2.7,
-      "edge": 4.48,
+      "edge": 4.79,
       "ev": 9.35,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 4.5 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022600010",
-      "start": "2026-12-25T17:00:00Z",
-      "homeAbbr": "NYK",
-      "awayAbbr": "SAS",
-      "side": "away",
-      "sideAbbr": "SAS",
-      "pModel": 0.662,
-      "pMarket": 0.6307,
-      "odds": 1.54,
-      "edge": 3.13,
-      "ev": 1.95,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 3.1 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 4.8 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600011",
@@ -74,14 +57,14 @@
       "side": "home",
       "sideAbbr": "BOS",
       "pModel": 0.705,
-      "pMarket": 0.6823,
-      "odds": 1.42,
-      "edge": 2.27,
-      "ev": 0.11,
+      "pMarket": 0.6808,
+      "odds": 1.43,
+      "edge": 2.42,
+      "ev": 0.81,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.3 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 2.4 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600014",
@@ -99,6 +82,23 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 0.7 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600010",
+      "start": "2026-12-25T17:00:00Z",
+      "homeAbbr": "NYK",
+      "awayAbbr": "SAS",
+      "side": "away",
+      "sideAbbr": "SAS",
+      "pModel": 0.662,
+      "pMarket": 0.6597,
+      "odds": 1.47,
+      "edge": 0.23,
+      "ev": -2.69,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 0.2 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
