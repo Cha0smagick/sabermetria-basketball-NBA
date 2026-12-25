@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T17:03:59.245Z",
+  "generated_at": "2026-12-25T19:58:12.627Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -10,7 +10,7 @@
     "note": "Regla mecánica. No hay apuesta segura: \"confianza alta\" solo significa que la discrepancia está en la banda 8–12 pp. Si el modelo discrepa en casi todos los partidos, lo probable es que el modelo esté mal, no el mercado."
   },
   "counts": {
-    "apostar": 1,
+    "apostar": 0,
     "revisar": 1,
     "no_apostar": 3
   },
@@ -33,6 +33,23 @@
       "reason": "Discrepancia de 17 pp: probablemente falta información (lesiones, descanso), no valor"
     },
     {
+      "gameId": "0022600011",
+      "start": "2026-12-25T19:49:00Z",
+      "homeAbbr": "BOS",
+      "awayAbbr": "MIA",
+      "side": "away",
+      "sideAbbr": "MIA",
+      "pModel": 0.295,
+      "pMarket": 0.2566,
+      "odds": 3.65,
+      "edge": 3.84,
+      "ev": 7.68,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 3.8 pp: por debajo del umbral de 5 pp"
+    },
+    {
       "gameId": "0022600014",
       "start": "2026-12-26T03:30:00Z",
       "homeAbbr": "GSW",
@@ -40,31 +57,14 @@
       "side": "home",
       "sideAbbr": "GSW",
       "pModel": 0.415,
-      "pMarket": 0.3529,
-      "odds": 2.75,
-      "edge": 6.21,
-      "ev": 14.12,
-      "stake": 2.02,
-      "decision": "apostar",
-      "confidence": "media",
-      "reason": "Modelo 41.5% vs mercado 35.3%: +6.2 pp"
-    },
-    {
-      "gameId": "0022600010",
-      "start": "2026-12-25T17:08:00Z",
-      "homeAbbr": "NYK",
-      "awayAbbr": "SAS",
-      "side": "away",
-      "sideAbbr": "SAS",
-      "pModel": 0.662,
-      "pMarket": 0.634,
-      "odds": 1.53,
-      "edge": 2.8,
-      "ev": 1.29,
+      "pMarket": 0.3811,
+      "odds": 2.55,
+      "edge": 3.39,
+      "ev": 5.82,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.8 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.4 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600013",
@@ -82,23 +82,6 @@
       "decision": "no_apostar",
       "confidence": "baja",
       "reason": "Ventaja de solo 2.4 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022600011",
-      "start": "2026-12-25T19:30:00Z",
-      "homeAbbr": "BOS",
-      "awayAbbr": "MIA",
-      "side": "home",
-      "sideAbbr": "BOS",
-      "pModel": 0.705,
-      "pMarket": 0.6874,
-      "odds": 1.41,
-      "edge": 1.76,
-      "ev": -0.6,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 1.8 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
