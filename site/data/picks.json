@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T19:58:12.627Z",
+  "generated_at": "2026-12-25T23:40:16.651Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -12,42 +12,25 @@
   "counts": {
     "apostar": 0,
     "revisar": 1,
-    "no_apostar": 3
+    "no_apostar": 2
   },
   "picks": [
     {
       "gameId": "0022600012",
-      "start": "2026-12-25T22:00:00Z",
+      "start": "2026-12-25T22:13:00Z",
       "homeAbbr": "LAL",
       "awayAbbr": "PHI",
       "side": "home",
       "sideAbbr": "LAL",
       "pModel": 0.685,
-      "pMarket": 0.5193,
-      "odds": 1.87,
-      "edge": 16.57,
-      "ev": 28.1,
+      "pMarket": 0.5173,
+      "odds": 1.81,
+      "edge": 16.77,
+      "ev": 23.99,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
       "reason": "Discrepancia de 17 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
-    {
-      "gameId": "0022600011",
-      "start": "2026-12-25T19:49:00Z",
-      "homeAbbr": "BOS",
-      "awayAbbr": "MIA",
-      "side": "away",
-      "sideAbbr": "MIA",
-      "pModel": 0.295,
-      "pMarket": 0.2566,
-      "odds": 3.65,
-      "edge": 3.84,
-      "ev": 7.68,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 3.8 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600014",

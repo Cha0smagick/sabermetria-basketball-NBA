@@ -1,41 +1,25 @@
 {
-  "captured_at": "2026-12-25T19:58:12.627Z",
+  "captured_at": "2026-12-25T23:40:16.650Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
-  "events": 4,
-  "matched": 4,
+  "events": 3,
+  "matched": 3,
   "games": [
-    {
-      "kambiId": 1028726110,
-      "gameId": "0022600011",
-      "start": "2026-12-25T19:49:00Z",
-      "homeAbbr": "BOS",
-      "awayAbbr": "MIA",
-      "mlHome": 1.26,
-      "mlAway": 3.65,
-      "impliedHome": 0.7434,
-      "spreadHome": -9.5,
-      "spreadHomeOdds": 1.82,
-      "spreadAwayOdds": 1.88,
-      "total": 224.5,
-      "overOdds": 1.88,
-      "underOdds": 1.81
-    },
     {
       "kambiId": 1028726113,
       "gameId": "0022600012",
-      "start": "2026-12-25T22:00:00Z",
+      "start": "2026-12-25T22:13:00Z",
       "homeAbbr": "LAL",
       "awayAbbr": "PHI",
-      "mlHome": 1.87,
-      "mlAway": 2.02,
-      "impliedHome": 0.5193,
-      "spreadHome": -1.5,
-      "spreadHomeOdds": 1.96,
-      "spreadAwayOdds": 1.85,
-      "total": 220.5,
-      "overOdds": 1.91,
-      "underOdds": 1.89
+      "mlHome": 1.81,
+      "mlAway": 1.94,
+      "impliedHome": 0.5173,
+      "spreadHome": null,
+      "spreadHomeOdds": null,
+      "spreadAwayOdds": null,
+      "total": null,
+      "overOdds": null,
+      "underOdds": null
     },
     {
       "kambiId": 1028726112,
@@ -47,11 +31,11 @@
       "mlAway": 2.55,
       "impliedHome": 0.6189,
       "spreadHome": -4.5,
-      "spreadHomeOdds": 1.91,
-      "spreadAwayOdds": 1.89,
-      "total": 223.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "spreadHomeOdds": 1.9,
+      "spreadAwayOdds": 1.91,
+      "total": 224.5,
+      "overOdds": 1.87,
+      "underOdds": 1.94
     },
     {
       "kambiId": 1028726111,
@@ -63,11 +47,11 @@
       "mlAway": 1.57,
       "impliedHome": 0.3811,
       "spreadHome": 4.5,
-      "spreadHomeOdds": 1.88,
-      "spreadAwayOdds": 1.93,
-      "total": 236.5,
-      "overOdds": 1.88,
-      "underOdds": 1.92
+      "spreadHomeOdds": 1.89,
+      "spreadAwayOdds": 1.92,
+      "total": 235.5,
+      "overOdds": 1.92,
+      "underOdds": 1.89
     }
   ]
 }
