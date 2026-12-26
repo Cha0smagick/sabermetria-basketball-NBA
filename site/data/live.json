@@ -1,1 +1,1 @@
-[]
+[{"id":"0022600013","date":"2026-12-26T01:00:00Z","home":{"id":1610612750,"abbr":"MIN","name":"Minnesota Timberwolves","net":7.6,"ortg":114,"drtg":106.4,"elo":1606,"pace":101.4},"away":{"id":1610612760,"abbr":"OKC","name":"Oklahoma City Thunder","net":2.4,"ortg":113.9,"drtg":111.5,"elo":1582,"pace":99.4},"p":0.594,"margin":3.2,"total":228.8,"sigma":14.553573279494437,"p10":-15.4,"p90":21.9,"homeScore":47,"awayScore":44,"period":2,"ingested":true}]
