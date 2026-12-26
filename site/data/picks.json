@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T16:04:03.450Z",
+  "generated_at": "2026-12-26T16:42:22.233Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -23,14 +23,14 @@
       "side": "away",
       "sideAbbr": "IND",
       "pModel": 0.642,
-      "pMarket": 0.5729,
-      "odds": 1.7,
-      "edge": 6.91,
-      "ev": 9.14,
+      "pMarket": 0.5682,
+      "odds": 1.71,
+      "edge": 7.38,
+      "ev": 9.78,
       "stake": 3,
       "decision": "apostar",
       "confidence": "media",
-      "reason": "Modelo 64.2% vs mercado 57.3%: +6.9 pp"
+      "reason": "Modelo 64.2% vs mercado 56.8%: +7.4 pp"
     },
     {
       "gameId": "0022600445",
@@ -40,14 +40,14 @@
       "side": "home",
       "sideAbbr": "LAC",
       "pModel": 0.304,
-      "pMarket": 0.2486,
-      "odds": 3.9,
-      "edge": 5.54,
-      "ev": 18.56,
-      "stake": 1.6,
+      "pMarket": 0.2524,
+      "odds": 3.85,
+      "edge": 5.16,
+      "ev": 17.04,
+      "stake": 1.49,
       "decision": "apostar",
       "confidence": "media",
-      "reason": "Modelo 30.4% vs mercado 24.9%: +5.5 pp"
+      "reason": "Modelo 30.4% vs mercado 25.2%: +5.2 pp"
     },
     {
       "gameId": "0022600439",
@@ -91,14 +91,14 @@
       "side": "home",
       "sideAbbr": "BKN",
       "pModel": 0.57,
-      "pMarket": 0.5561,
+      "pMarket": 0.5584,
       "odds": 1.74,
-      "edge": 1.39,
+      "edge": 1.16,
       "ev": -0.82,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.4 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.2 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600442",
