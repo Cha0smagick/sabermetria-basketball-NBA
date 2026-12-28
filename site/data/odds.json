@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-28T10:09:27.597Z",
+  "captured_at": "2026-12-28T20:36:15.223Z",
   "book": "Betplay",
   "source": "Kambi offering API (betplay)",
   "events": 4,
@@ -11,15 +11,15 @@
       "start": "2026-12-29T00:30:00Z",
       "homeAbbr": "TOR",
       "awayAbbr": "NOP",
-      "mlHome": 1.56,
-      "mlAway": 2.55,
-      "impliedHome": 0.6204,
+      "mlHome": 1.55,
+      "mlAway": 2.6,
+      "impliedHome": 0.6265,
       "spreadHome": -4.5,
-      "spreadHomeOdds": 1.93,
+      "spreadHomeOdds": 1.92,
       "spreadAwayOdds": 1.88,
       "total": 223.5,
-      "overOdds": 1.9,
-      "underOdds": 1.9
+      "overOdds": 1.92,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1028754263,
@@ -27,15 +27,15 @@
       "start": "2026-12-29T01:00:00Z",
       "homeAbbr": "BOS",
       "awayAbbr": "CLE",
-      "mlHome": 1.23,
-      "mlAway": 4.6,
-      "impliedHome": 0.789,
-      "spreadHome": -10.5,
-      "spreadHomeOdds": 1.93,
-      "spreadAwayOdds": 1.88,
+      "mlHome": 1.24,
+      "mlAway": 4.4,
+      "impliedHome": 0.7801,
+      "spreadHome": -9.5,
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.96,
       "total": 223.5,
-      "overOdds": 1.94,
-      "underOdds": 1.87
+      "overOdds": 1.91,
+      "underOdds": 1.89
     },
     {
       "kambiId": 1028754265,
@@ -43,15 +43,15 @@
       "start": "2026-12-29T02:00:00Z",
       "homeAbbr": "PHX",
       "awayAbbr": "GSW",
-      "mlHome": 1.25,
-      "mlAway": 4.35,
-      "impliedHome": 0.7768,
-      "spreadHome": -9.5,
-      "spreadHomeOdds": 1.88,
-      "spreadAwayOdds": 1.93,
-      "total": 217.5,
-      "overOdds": 1.88,
-      "underOdds": 1.93
+      "mlHome": 1.29,
+      "mlAway": 3.95,
+      "impliedHome": 0.7538,
+      "spreadHome": -8.5,
+      "spreadHomeOdds": 1.85,
+      "spreadAwayOdds": 1.96,
+      "total": 219.5,
+      "overOdds": 1.9,
+      "underOdds": 1.91
     },
     {
       "kambiId": 1028754267,
@@ -59,15 +59,15 @@
       "start": "2026-12-29T03:30:00Z",
       "homeAbbr": "DEN",
       "awayAbbr": "MIN",
-      "mlHome": 1.5,
-      "mlAway": 2.7,
-      "impliedHome": 0.6429,
-      "spreadHome": -5.5,
-      "spreadHomeOdds": 1.94,
-      "spreadAwayOdds": 1.87,
+      "mlHome": 1.44,
+      "mlAway": 2.95,
+      "impliedHome": 0.672,
+      "spreadHome": -6.5,
+      "spreadHomeOdds": 1.95,
+      "spreadAwayOdds": 1.86,
       "total": 229.5,
-      "overOdds": 1.87,
-      "underOdds": 1.94
+      "overOdds": 1.91,
+      "underOdds": 1.9
     }
   ]
 }
