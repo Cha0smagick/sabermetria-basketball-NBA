@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T17:44:06.572Z",
+  "generated_at": "2026-12-29T18:58:08.455Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -11,8 +11,8 @@
   },
   "counts": {
     "apostar": 3,
-    "revisar": 0,
-    "no_apostar": 6
+    "revisar": 1,
+    "no_apostar": 5
   },
   "picks": [
     {
@@ -40,14 +40,14 @@
       "side": "away",
       "sideAbbr": "BKN",
       "pModel": 0.334,
-      "pMarket": 0.2524,
-      "odds": 3.85,
-      "edge": 8.16,
-      "ev": 28.59,
-      "stake": 2.51,
-      "decision": "apostar",
+      "pMarket": 0.2308,
+      "odds": 4.2,
+      "edge": 10.32,
+      "ev": 40.28,
+      "stake": 0,
+      "decision": "revisar",
       "confidence": "alta",
-      "reason": "Modelo 33.4% vs mercado 25.2%: +8.2 pp"
+      "reason": "Cuota 4.20 > 4.00: en longshots el modelo es menos fiable"
     },
     {
       "gameId": "0022600464",
@@ -78,27 +78,10 @@
       "odds": 1.95,
       "edge": 6.46,
       "ev": 9.59,
-      "stake": 0,
-      "decision": "no_apostar",
+      "stake": 2.52,
+      "decision": "apostar",
       "confidence": "media",
-      "reason": "Fuera del límite de 3 picks diarios (ventaja 6.5 pp)"
-    },
-    {
-      "gameId": "0022600466",
-      "start": "2026-12-30T01:00:00Z",
-      "homeAbbr": "MEM",
-      "awayAbbr": "SAS",
-      "side": "away",
-      "sideAbbr": "SAS",
-      "pModel": 0.637,
-      "pMarket": 0.586,
-      "odds": 1.66,
-      "edge": 5.1,
-      "ev": 5.74,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "media",
-      "reason": "Fuera del límite de 3 picks diarios (ventaja 5.1 pp)"
+      "reason": "Modelo 56.2% vs mercado 49.7%: +6.5 pp"
     },
     {
       "gameId": "0022600462",
@@ -108,48 +91,31 @@
       "side": "away",
       "sideAbbr": "CHI",
       "pModel": 0.374,
-      "pMarket": 0.3364,
-      "odds": 2.88,
-      "edge": 3.76,
-      "ev": 7.71,
+      "pMarket": 0.3403,
+      "odds": 2.85,
+      "edge": 3.37,
+      "ev": 6.59,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 3.8 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 3.4 pp: por debajo del umbral de 5 pp"
     },
     {
-      "gameId": "0022600469",
-      "start": "2026-12-30T03:00:00Z",
-      "homeAbbr": "SAC",
-      "awayAbbr": "PHI",
-      "side": "home",
-      "sideAbbr": "SAC",
-      "pModel": 0.265,
-      "pMarket": 0.2424,
-      "odds": 4,
-      "edge": 2.26,
-      "ev": 6,
+      "gameId": "0022600466",
+      "start": "2026-12-30T01:00:00Z",
+      "homeAbbr": "MEM",
+      "awayAbbr": "SAS",
+      "side": "away",
+      "sideAbbr": "SAS",
+      "pModel": 0.637,
+      "pMarket": 0.6078,
+      "odds": 1.6,
+      "edge": 2.92,
+      "ev": 1.92,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.3 pp: por debajo del umbral de 5 pp"
-    },
-    {
-      "gameId": "0022600470",
-      "start": "2026-12-30T03:30:00Z",
-      "homeAbbr": "LAL",
-      "awayAbbr": "HOU",
-      "side": "home",
-      "sideAbbr": "LAL",
-      "pModel": 0.455,
-      "pMarket": 0.434,
-      "odds": 2.23,
-      "edge": 2.1,
-      "ev": 1.47,
-      "stake": 0,
-      "decision": "no_apostar",
-      "confidence": "baja",
-      "reason": "Ventaja de solo 2.1 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 2.9 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600467",
@@ -159,14 +125,48 @@
       "side": "away",
       "sideAbbr": "MIL",
       "pModel": 0.184,
-      "pMarket": 0.1679,
-      "odds": 5.8,
-      "edge": 1.61,
-      "ev": 6.72,
+      "pMarket": 0.1691,
+      "odds": 5.75,
+      "edge": 1.49,
+      "ev": 5.8,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.6 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.5 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600470",
+      "start": "2026-12-30T03:30:00Z",
+      "homeAbbr": "LAL",
+      "awayAbbr": "HOU",
+      "side": "away",
+      "sideAbbr": "HOU",
+      "pModel": 0.545,
+      "pMarket": 0.5422,
+      "odds": 1.79,
+      "edge": 0.28,
+      "ev": -2.45,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 0.3 pp: por debajo del umbral de 5 pp"
+    },
+    {
+      "gameId": "0022600469",
+      "start": "2026-12-30T03:00:00Z",
+      "homeAbbr": "SAC",
+      "awayAbbr": "PHI",
+      "side": "home",
+      "sideAbbr": "SAC",
+      "pModel": 0.265,
+      "pMarket": 0.2629,
+      "odds": 3.7,
+      "edge": 0.21,
+      "ev": -1.95,
+      "stake": 0,
+      "decision": "no_apostar",
+      "confidence": "baja",
+      "reason": "Ventaja de solo 0.2 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
