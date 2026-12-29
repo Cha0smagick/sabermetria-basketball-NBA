@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T03:22:58.559Z",
+  "generated_at": "2026-12-29T04:09:11.547Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -11,44 +11,10 @@
   },
   "counts": {
     "apostar": 2,
-    "revisar": 2,
+    "revisar": 0,
     "no_apostar": 6
   },
   "picks": [
-    {
-      "gameId": "0022600460",
-      "start": "2026-12-29T02:10:00Z",
-      "homeAbbr": "PHX",
-      "awayAbbr": "GSW",
-      "side": "away",
-      "sideAbbr": "GSW",
-      "pModel": 0.462,
-      "pMarket": 0.0885,
-      "odds": 10.5,
-      "edge": 37.35,
-      "ev": 385.1,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Cuota 10.50 > 4.00: en longshots el modelo es menos fiable"
-    },
-    {
-      "gameId": "0022600461",
-      "start": "2026-12-29T03:30:00Z",
-      "homeAbbr": "DEN",
-      "awayAbbr": "MIN",
-      "side": "away",
-      "sideAbbr": "MIN",
-      "pModel": 0.517,
-      "pMarket": 0.3043,
-      "odds": 3.2,
-      "edge": 21.27,
-      "ev": 65.44,
-      "stake": 0,
-      "decision": "revisar",
-      "confidence": "media",
-      "reason": "Discrepancia de 21 pp: probablemente falta información (lesiones, descanso), no valor"
-    },
     {
       "gameId": "0022600465",
       "start": "2026-12-30T01:00:00Z",
@@ -107,15 +73,15 @@
       "awayAbbr": "BKN",
       "side": "away",
       "sideAbbr": "BKN",
-      "pModel": 0.335,
+      "pModel": 0.334,
       "pMarket": 0.3151,
       "odds": 3,
-      "edge": 1.99,
-      "ev": 0.5,
+      "edge": 1.89,
+      "ev": 0.2,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 2.0 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.9 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600464",
@@ -124,15 +90,15 @@
       "awayAbbr": "LAC",
       "side": "away",
       "sideAbbr": "LAC",
-      "pModel": 0.321,
+      "pModel": 0.32,
       "pMarket": 0.3016,
       "odds": 3.15,
-      "edge": 1.94,
-      "ev": 1.11,
+      "edge": 1.84,
+      "ev": 0.8,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.9 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 1.8 pp: por debajo del umbral de 5 pp"
     },
     {
       "gameId": "0022600466",
@@ -175,15 +141,15 @@
       "awayAbbr": "MIL",
       "side": "home",
       "sideAbbr": "OKC",
-      "pModel": 0.815,
+      "pModel": 0.816,
       "pMarket": 0.8121,
       "odds": 1.18,
-      "edge": 0.29,
-      "ev": -3.83,
+      "edge": 0.39,
+      "ev": -3.71,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 0.3 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.4 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
