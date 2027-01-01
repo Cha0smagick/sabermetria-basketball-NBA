@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T17:59:14.512Z",
+  "generated_at": "2027-01-01T18:38:33.806Z",
   "book": "Betplay",
   "rule": {
     "edge_min_pp": 5,
@@ -23,14 +23,14 @@
       "side": "away",
       "sideAbbr": "DAL",
       "pModel": 0.367,
-      "pMarket": 0.1512,
-      "odds": 6.4,
-      "edge": 21.58,
-      "ev": 134.88,
+      "pMarket": 0.139,
+      "odds": 7,
+      "edge": 22.8,
+      "ev": 156.9,
       "stake": 0,
       "decision": "revisar",
       "confidence": "media",
-      "reason": "Cuota 6.40 > 4.00: en longshots el modelo es menos fiable"
+      "reason": "Cuota 7.00 > 4.00: en longshots el modelo es menos fiable"
     },
     {
       "gameId": "0022600488",
@@ -40,14 +40,14 @@
       "side": "away",
       "sideAbbr": "LAC",
       "pModel": 0.346,
-      "pMarket": 0.2212,
-      "odds": 4.4,
-      "edge": 12.48,
-      "ev": 52.24,
+      "pMarket": 0.2308,
+      "odds": 4.2,
+      "edge": 11.52,
+      "ev": 45.32,
       "stake": 0,
       "decision": "revisar",
-      "confidence": "media",
-      "reason": "Cuota 4.40 > 4.00: en longshots el modelo es menos fiable"
+      "confidence": "alta",
+      "reason": "Cuota 4.20 > 4.00: en longshots el modelo es menos fiable"
     },
     {
       "gameId": "0022600487",
@@ -108,14 +108,14 @@
       "side": "away",
       "sideAbbr": "SAS",
       "pModel": 0.841,
-      "pMarket": 0.8309,
+      "pMarket": 0.8321,
       "odds": 1.17,
-      "edge": 1.01,
+      "edge": 0.89,
       "ev": -1.6,
       "stake": 0,
       "decision": "no_apostar",
       "confidence": "baja",
-      "reason": "Ventaja de solo 1.0 pp: por debajo del umbral de 5 pp"
+      "reason": "Ventaja de solo 0.9 pp: por debajo del umbral de 5 pp"
     }
   ]
 }
